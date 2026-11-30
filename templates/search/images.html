@@ -77,7 +77,8 @@
         src="{{ image.thumbnail or image.img_src }}"
         alt="{{ image.title or 'Image result' }}"
         loading="lazy"
-        onerror="this.closest('li').style.display = 'none'"
+        referrerpolicy="no-referrer"
+        onerror="this.onerror=null; this.src='/static/not-found.png';"
       />
       {% if image.title %}
       <span class="image-caption">{{ image.title | truncate(60) }}</span>

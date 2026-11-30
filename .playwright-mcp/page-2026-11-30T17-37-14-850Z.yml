@@ -1,0 +1,143 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - img "Sodeom Logo" [ref=f1e4]
+      - heading "Sodeom Image Search" [level=1] [ref=f1e5]
+      - paragraph [ref=f1e6]: Private, fast & clean image search.
+      - search [ref=f1e7]:
+        - textbox "Search images privately…" [ref=f1e8]: cat
+        - button "Search" [ref=f1e9] [cursor=pointer]
+      - navigation "Search verticals" [ref=f1e10]:
+        - link "Web" [ref=f1e11] [cursor=pointer]:
+          - /url: /?q=cat
+        - link "Images" [ref=f1e12] [cursor=pointer]:
+          - /url: /images?q=cat
+        - link "Videos" [ref=f1e13] [cursor=pointer]:
+          - /url: /videos?q=cat
+        - link "News" [ref=f1e14] [cursor=pointer]:
+          - /url: /news?q=cat
+        - link "Wiki" [ref=f1e15] [cursor=pointer]:
+          - /url: /wiki/cat
+  - main [ref=f1e16]:
+    - heading "Image Results" [level=2] [ref=f1e17]
+    - paragraph [ref=f1e18]: Showing results for "cat" — 10 results.
+    - list [ref=f1e19]:
+      - listitem [ref=f1e20]:
+        - link "Image result bing_images" [ref=f1e21] [cursor=pointer]:
+          - /url: http://printables.uk.com/cat-pictures-printable/
+          - img "Image result" [ref=f1e22]
+          - generic [ref=f1e23]: bing_images
+      - listitem [ref=f1e24]:
+        - link "Image result bing_images" [ref=f1e25] [cursor=pointer]:
+          - /url: https://primanyc.net/best-nature-luxury-interior-tips-in-switzerland/
+          - img "Image result" [ref=f1e26]
+          - generic [ref=f1e27]: bing_images
+      - listitem [ref=f1e28]:
+        - link "Kitten Wallpaper 4K Kitten Wallpaper 4K bing_images" [ref=f1e29] [cursor=pointer]:
+          - /url: https://wallpaperhub.github.io/4k/kitten-wallpaper-4k
+          - img "Kitten Wallpaper 4K" [ref=f1e30]
+          - generic [ref=f1e31]: Kitten Wallpaper 4K
+          - generic [ref=f1e32]: bing_images
+      - listitem [ref=f1e33]:
+        - link "Cute Cats Pictures Cute Cats Pictures bing_images" [ref=f1e34] [cursor=pointer]:
+          - /url: https://wallpapers.com/cute-cats-pictures
+          - img "Cute Cats Pictures" [ref=f1e35]
+          - generic [ref=f1e36]: Cute Cats Pictures
+          - generic [ref=f1e37]: bing_images
+      - listitem [ref=f1e38]:
+        - link "View Image.Php?Image=47084&Picture=Cat View Image.Php?Image=47084&Picture=Cat bing_images" [ref=f1e39] [cursor=pointer]:
+          - /url: https://www.publicdomainpictures.net/en/view-image.php?image=47084&picture=cat
+          - img "View Image.Php?Image=47084&Picture=Cat" [ref=f1e40]
+          - generic [ref=f1e41]: View Image.Php?Image=47084&Picture=Cat
+          - generic [ref=f1e42]: bing_images
+      - listitem [ref=f1e43]:
+        - link "Cat Animal Cute Portrait Siamese Cat Domestic Cat Cat Animal Cute Portrait Siamese Cat Domestic Cat bing_images" [ref=f1e44] [cursor=pointer]:
+          - /url: https://pixnio.com/fauna-animals/cats-and-kittens/cat-animal-cute-portrait-siamese-cat-domestic-cat-kitten
+          - img "Cat Animal Cute Portrait Siamese Cat Domestic Cat" [ref=f1e45]
+          - generic [ref=f1e46]: Cat Animal Cute Portrait Siamese Cat Domestic Cat
+          - generic [ref=f1e47]: bing_images
+      - listitem [ref=f1e48]:
+        - link "Image result bing_images" [ref=f1e49] [cursor=pointer]:
+          - /url: https://www.loveyourcat.com/snow-bengal-cat/
+          - img "Image result" [ref=f1e50]
+          - generic [ref=f1e51]: bing_images
+      - listitem [ref=f1e52]:
+        - link "Image result bing_images" [ref=f1e53] [cursor=pointer]:
+          - /url: https://catpedia.net/cyprus-cat/
+          - img "Image result" [ref=f1e54]
+          - generic [ref=f1e55]: bing_images
+      - listitem [ref=f1e56]:
+        - link "469237 469237 bing_images" [ref=f1e57] [cursor=pointer]:
+          - /url: https://pxhere.com/en/photo/469237
+          - img "469237" [ref=f1e58]
+          - generic [ref=f1e59]: "469237"
+          - generic [ref=f1e60]: bing_images
+      - listitem [ref=f1e61]:
+        - link "Black And White Cat Pictures Black And White Cat Pictures bing_images" [ref=f1e62] [cursor=pointer]:
+          - /url: https://wallpapers.com/black-and-white-cat-pictures
+          - img "Black And White Cat Pictures" [ref=f1e63]
+          - generic [ref=f1e64]: Black And White Cat Pictures
+          - generic [ref=f1e65]: bing_images
+  - contentinfo [ref=f1e66]:
+    - generic [ref=f1e67]:
+      - generic [ref=f1e68]:
+        - strong [ref=f1e69]: Sodeom
+        - list [ref=f1e70]:
+          - listitem [ref=f1e71]:
+            - link "About" [ref=f1e72] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f1e73]:
+            - link "Contact & Feedback" [ref=f1e74] [cursor=pointer]:
+              - /url: /contact
+          - listitem [ref=f1e75]:
+            - link "Privacy Policy" [ref=f1e76] [cursor=pointer]:
+              - /url: /privacy-policy
+          - listitem [ref=f1e77]:
+            - link "Terms" [ref=f1e78] [cursor=pointer]:
+              - /url: /terms
+      - generic [ref=f1e79]:
+        - strong [ref=f1e80]: Services
+        - list [ref=f1e81]:
+          - listitem [ref=f1e82]:
+            - link "All Services" [ref=f1e83] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=f1e84]:
+            - link "Sodi AI" [ref=f1e85] [cursor=pointer]:
+              - /url: /services/ai
+          - listitem [ref=f1e86]:
+            - link "Software" [ref=f1e87] [cursor=pointer]:
+              - /url: /services/software
+          - listitem [ref=f1e88]:
+            - link "Webs" [ref=f1e89] [cursor=pointer]:
+              - /url: /services/webs
+          - listitem [ref=f1e90]:
+            - link "Fun Projects" [ref=f1e91] [cursor=pointer]:
+              - /url: /funprojects
+      - generic [ref=f1e92]:
+        - strong [ref=f1e93]: Resources
+        - list [ref=f1e94]:
+          - listitem [ref=f1e95]:
+            - link "FAQ" [ref=f1e96] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f1e97]:
+            - link "API Docs" [ref=f1e98] [cursor=pointer]:
+              - /url: /apis
+          - listitem [ref=f1e99]:
+            - link "GitHub" [ref=f1e100] [cursor=pointer]:
+              - /url: https://github.com/sodeom
+      - generic [ref=f1e101]:
+        - strong [ref=f1e102]: Featured on
+        - list [ref=f1e103]:
+          - listitem [ref=f1e104]:
+            - link "AlternativeTo" [ref=f1e105] [cursor=pointer]:
+              - /url: https://alternativeto.net/software/sodeom/
+          - listitem [ref=f1e106]:
+            - link "Product Hunt" [ref=f1e107] [cursor=pointer]:
+              - /url: https://www.producthunt.com/products/sodeom
+          - listitem [ref=f1e108]:
+            - link "GitHub Repo" [ref=f1e109] [cursor=pointer]:
+              - /url: https://github.com/sodeom/sodeom
+      - generic [ref=f1e110]:
+        - generic [ref=f1e111]: Beta
+        - generic [ref=f1e112]: © 2026 Sodeom. Independent privacy search.
+        - generic [ref=f1e113]: Built by Abdul Hadi.

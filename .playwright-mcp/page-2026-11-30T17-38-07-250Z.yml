@@ -1,0 +1,194 @@
+- generic [active] [ref=f2e1]:
+  - banner [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - img "Sodeom Logo" [ref=f2e4]
+      - heading "Sodeom Video Search" [level=1] [ref=f2e5]
+      - paragraph [ref=f2e6]: Private, fast & clean video search.
+      - search [ref=f2e7]:
+        - textbox "Search videos privately..." [ref=f2e8]: cat
+        - button "Search" [ref=f2e9] [cursor=pointer]
+      - navigation [ref=f2e10]:
+        - link "Web" [ref=f2e11] [cursor=pointer]:
+          - /url: /?q=cat
+        - text: "|"
+        - link "Images" [ref=f2e12] [cursor=pointer]:
+          - /url: /images?q=cat
+        - text: "|"
+        - link "Videos" [ref=f2e13] [cursor=pointer]:
+          - /url: /videos?q=cat
+        - text: "|"
+        - link "News" [ref=f2e14] [cursor=pointer]:
+          - /url: /news?q=cat
+        - text: "|"
+        - link "Wiki" [ref=f2e15] [cursor=pointer]:
+          - /url: /wiki/cat
+        - text: "|"
+        - link "Next →" [ref=f2e16] [cursor=pointer]:
+          - /url: /videos?q=cat&page=2
+  - main [ref=f2e17]:
+    - heading "Video Results" [level=2] [ref=f2e18]
+    - paragraph [ref=f2e19]: Showing results for "cat" — 10 results.
+    - list [ref=f2e20]:
+      - listitem [ref=f2e21]:
+        - link "▶ Cat - Wikipedia The cat (Felis catus), also called domestic cat and house cat, is a small domesticated carnivorous mammal. It is a member of Felidae, the family of mammals... brave https://en.wikipedia.org/wiki/Cat" [ref=f2e22] [cursor=pointer]:
+          - /url: https://en.wikipedia.org/wiki/Cat
+          - generic [ref=f2e23]: ▶
+          - generic [ref=f2e25]:
+            - heading "Cat - Wikipedia" [level=3] [ref=f2e26]
+            - paragraph [ref=f2e27]: The cat (Felis catus), also called domestic cat and house cat, is a small domesticated carnivorous mammal. It is a member of Felidae, the family of mammals...
+            - paragraph [ref=f2e28]:
+              - generic [ref=f2e29]: brave
+              - generic [ref=f2e30]: https://en.wikipedia.org/wiki/Cat
+      - listitem [ref=f2e31]:
+        - link "▶ Cat - New World Encyclopedia The cat (or domestic cat, house cat) (Felis catus) is a member of the Felidae family of the Carnivora order of the mammals. The domesticated cat has been... brave https://www.newworldencyclopedia.org/entry/Cat" [ref=f2e32] [cursor=pointer]:
+          - /url: https://www.newworldencyclopedia.org/entry/Cat
+          - generic [ref=f2e33]: ▶
+          - generic [ref=f2e35]:
+            - heading "Cat - New World Encyclopedia" [level=3] [ref=f2e36]
+            - paragraph [ref=f2e37]: The cat (or domestic cat, house cat) (Felis catus) is a member of the Felidae family of the Carnivora order of the mammals. The domesticated cat has been...
+            - paragraph [ref=f2e38]:
+              - generic [ref=f2e39]: brave
+              - generic [ref=f2e40]: https://www.newworldencyclopedia.org/entry/Cat
+      - listitem [ref=f2e41]:
+        - link "▶ Products & Services – North America | Cat | Caterpillar Find Cat® power solutions, technologies and lifecycle support built to improve uptime, efficiency and long-term value across oilfield operations. Get... brave https://www.cat.com/en_US.html" [ref=f2e42] [cursor=pointer]:
+          - /url: https://www.cat.com/en_US.html
+          - generic [ref=f2e43]: ▶
+          - generic [ref=f2e45]:
+            - heading "Products & Services – North America | Cat | Caterpillar" [level=3] [ref=f2e46]
+            - paragraph [ref=f2e47]: Find Cat® power solutions, technologies and lifecycle support built to improve uptime, efficiency and long-term value across oilfield operations. Get...
+            - paragraph [ref=f2e48]:
+              - generic [ref=f2e49]: brave
+              - generic [ref=f2e50]: https://www.cat.com/en_US.html
+      - listitem [ref=f2e51]:
+        - link "▶ Cat | Breeds, Origins, History, Body Types, Senses, Behavior ... Domestic cats are characterized by retractable claws, powerful bodies, acute senses, long tails, and specialized teeth adapted for hunting prey. How Did... brave https://www.britannica.com/animal/cat" [ref=f2e52] [cursor=pointer]:
+          - /url: https://www.britannica.com/animal/cat
+          - generic [ref=f2e53]: ▶
+          - generic [ref=f2e55]:
+            - heading "Cat | Breeds, Origins, History, Body Types, Senses, Behavior ..." [level=3] [ref=f2e56]
+            - paragraph [ref=f2e57]: Domestic cats are characterized by retractable claws, powerful bodies, acute senses, long tails, and specialized teeth adapted for hunting prey. How Did...
+            - paragraph [ref=f2e58]:
+              - generic [ref=f2e59]: brave
+              - generic [ref=f2e60]: https://www.britannica.com/animal/cat
+      - listitem [ref=f2e61]:
+        - link "▶ Products | Cat | Caterpillar Explore Cat ® equipment, attachments, technology and power systems that work together to help you take on tough challenges and move your operation forward.... brave https://www.cat.com/en_US/products.html" [ref=f2e62] [cursor=pointer]:
+          - /url: https://www.cat.com/en_US/products.html
+          - generic [ref=f2e63]: ▶
+          - generic [ref=f2e65]:
+            - heading "Products | Cat | Caterpillar" [level=3] [ref=f2e66]
+            - paragraph [ref=f2e67]: Explore Cat ® equipment, attachments, technology and power systems that work together to help you take on tough challenges and move your operation forward....
+            - paragraph [ref=f2e68]:
+              - generic [ref=f2e69]: brave
+              - generic [ref=f2e70]: https://www.cat.com/en_US/products.html
+      - listitem [ref=f2e71]:
+        - link "▶ Cat® Parts Store - Order Genuine Parts & Tools from Caterpillar Shop for genuine Cat® parts by category, part or serial number to repair and maintain your equipment efficiently. brave https://parts.cat.com/en/catcorp" [ref=f2e72] [cursor=pointer]:
+          - /url: https://parts.cat.com/en/catcorp
+          - generic [ref=f2e73]: ▶
+          - generic [ref=f2e75]:
+            - heading "Cat® Parts Store - Order Genuine Parts & Tools from Caterpillar" [level=3] [ref=f2e76]
+            - paragraph [ref=f2e77]: Shop for genuine Cat® parts by category, part or serial number to repair and maintain your equipment efficiently.
+            - paragraph [ref=f2e78]:
+              - generic [ref=f2e79]: brave
+              - generic [ref=f2e80]: https://parts.cat.com/en/catcorp
+      - listitem [ref=f2e81]:
+        - 'link "Baby Cats - Cute and Funny Cat Videos Compilation #60 - YouTube Baby Cats - Cute and Funny Cat Videos Compilation #60 - YouTube Watching funny baby cats is the hardest try not to laugh challenge. It is funny and cute. This is the cutest and best video ever! brave https://www.youtube.com/watch?v=E9iP8jdtYZ0" [ref=f2e82] [cursor=pointer]':
+          - /url: https://www.youtube.com/watch?v=E9iP8jdtYZ0
+          - 'img "Baby Cats - Cute and Funny Cat Videos Compilation #60 - YouTube" [ref=f2e84]'
+          - generic [ref=f2e85]:
+            - 'heading "Baby Cats - Cute and Funny Cat Videos Compilation #60 - YouTube" [level=3] [ref=f2e86]'
+            - paragraph [ref=f2e87]: Watching funny baby cats is the hardest try not to laugh challenge. It is funny and cute. This is the cutest and best video ever!
+            - paragraph [ref=f2e88]:
+              - generic [ref=f2e89]: brave
+              - generic [ref=f2e90]: https://www.youtube.com/watch?v=E9iP8jdtYZ0
+      - listitem [ref=f2e91]:
+        - link "▶ Cat - Simple English Wikipedia, the free encyclopedia The basic cat coat colouring, tabby (see top photo), makes it easy for the cat to hide in grass and woodland. The cat moves towards the animal it wants to... brave https://simple.wikipedia.org/wiki/Cat" [ref=f2e92] [cursor=pointer]:
+          - /url: https://simple.wikipedia.org/wiki/Cat
+          - generic [ref=f2e93]: ▶
+          - generic [ref=f2e95]:
+            - heading "Cat - Simple English Wikipedia, the free encyclopedia" [level=3] [ref=f2e96]
+            - paragraph [ref=f2e97]: The basic cat coat colouring, tabby (see top photo), makes it easy for the cat to hide in grass and woodland. The cat moves towards the animal it wants to...
+            - paragraph [ref=f2e98]:
+              - generic [ref=f2e99]: brave
+              - generic [ref=f2e100]: https://simple.wikipedia.org/wiki/Cat
+      - listitem [ref=f2e101]:
+        - link "▶ Caterpillar Inc. (CAT) Stock Price, News, Quote & History - Yahoo Finance Find the latest Caterpillar Inc. (CAT) stock quote, history, news and other vital information to help you with your stock trading and investing. brave https://finance.yahoo.com/quote/CAT/" [ref=f2e102] [cursor=pointer]:
+          - /url: https://finance.yahoo.com/quote/CAT/
+          - generic [ref=f2e103]: ▶
+          - generic [ref=f2e105]:
+            - heading "Caterpillar Inc. (CAT) Stock Price, News, Quote & History - Yahoo Finance" [level=3] [ref=f2e106]
+            - paragraph [ref=f2e107]: Find the latest Caterpillar Inc. (CAT) stock quote, history, news and other vital information to help you with your stock trading and investing.
+            - paragraph [ref=f2e108]:
+              - generic [ref=f2e109]: brave
+              - generic [ref=f2e110]: https://finance.yahoo.com/quote/CAT/
+      - listitem [ref=f2e111]:
+        - link "▶ Tabby cat - Wikipedia A tabby cat, or simply tabby, is any domestic cat (Felis catus) with a coat pattern distinguished by an M-shaped marking on its forehead, stripes by its... brave https://en.wikipedia.org/wiki/Tabby_cat" [ref=f2e112] [cursor=pointer]:
+          - /url: https://en.wikipedia.org/wiki/Tabby_cat
+          - generic [ref=f2e113]: ▶
+          - generic [ref=f2e115]:
+            - heading "Tabby cat - Wikipedia" [level=3] [ref=f2e116]
+            - paragraph [ref=f2e117]: A tabby cat, or simply tabby, is any domestic cat (Felis catus) with a coat pattern distinguished by an M-shaped marking on its forehead, stripes by its...
+            - paragraph [ref=f2e118]:
+              - generic [ref=f2e119]: brave
+              - generic [ref=f2e120]: https://en.wikipedia.org/wiki/Tabby_cat
+  - contentinfo [ref=f2e121]:
+    - generic [ref=f2e122]:
+      - generic [ref=f2e123]:
+        - strong [ref=f2e124]: Sodeom
+        - list [ref=f2e125]:
+          - listitem [ref=f2e126]:
+            - link "About" [ref=f2e127] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f2e128]:
+            - link "Contact & Feedback" [ref=f2e129] [cursor=pointer]:
+              - /url: /contact
+          - listitem [ref=f2e130]:
+            - link "Privacy Policy" [ref=f2e131] [cursor=pointer]:
+              - /url: /privacy-policy
+          - listitem [ref=f2e132]:
+            - link "Terms" [ref=f2e133] [cursor=pointer]:
+              - /url: /terms
+      - generic [ref=f2e134]:
+        - strong [ref=f2e135]: Services
+        - list [ref=f2e136]:
+          - listitem [ref=f2e137]:
+            - link "All Services" [ref=f2e138] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=f2e139]:
+            - link "Sodi AI" [ref=f2e140] [cursor=pointer]:
+              - /url: /services/ai
+          - listitem [ref=f2e141]:
+            - link "Software" [ref=f2e142] [cursor=pointer]:
+              - /url: /services/software
+          - listitem [ref=f2e143]:
+            - link "Webs" [ref=f2e144] [cursor=pointer]:
+              - /url: /services/webs
+          - listitem [ref=f2e145]:
+            - link "Fun Projects" [ref=f2e146] [cursor=pointer]:
+              - /url: /funprojects
+      - generic [ref=f2e147]:
+        - strong [ref=f2e148]: Resources
+        - list [ref=f2e149]:
+          - listitem [ref=f2e150]:
+            - link "FAQ" [ref=f2e151] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=f2e152]:
+            - link "API Docs" [ref=f2e153] [cursor=pointer]:
+              - /url: /apis
+          - listitem [ref=f2e154]:
+            - link "GitHub" [ref=f2e155] [cursor=pointer]:
+              - /url: https://github.com/sodeom
+      - generic [ref=f2e156]:
+        - strong [ref=f2e157]: Featured on
+        - list [ref=f2e158]:
+          - listitem [ref=f2e159]:
+            - link "AlternativeTo" [ref=f2e160] [cursor=pointer]:
+              - /url: https://alternativeto.net/software/sodeom/
+          - listitem [ref=f2e161]:
+            - link "Product Hunt" [ref=f2e162] [cursor=pointer]:
+              - /url: https://www.producthunt.com/products/sodeom
+          - listitem [ref=f2e163]:
+            - link "GitHub Repo" [ref=f2e164] [cursor=pointer]:
+              - /url: https://github.com/sodeom/sodeom
+      - generic [ref=f2e165]:
+        - generic [ref=f2e166]: Beta
+        - generic [ref=f2e167]: © 2026 Sodeom. Independent privacy search.
+        - generic [ref=f2e168]: Built by Abdul Hadi.

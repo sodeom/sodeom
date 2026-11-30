@@ -70,7 +70,8 @@
           alt="{{ article.title or 'News thumbnail' }}"
           class="news-thumb"
           loading="lazy"
-          onerror="this.closest('.news-thumb-wrap').style.display = 'none'"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null; this.src='/static/not-found.png';"
         />
       </div>
       {% endif %}

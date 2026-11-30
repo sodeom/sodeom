@@ -1,0 +1,141 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - img "Sodeom Logo" [ref=e4]
+      - heading "Sodeom Image Search" [level=1] [ref=e5]
+      - paragraph [ref=e6]: Private, fast & clean image search.
+      - search [ref=e7]:
+        - textbox "Search images privately…" [ref=e8]: cat
+        - button "Search" [ref=e9] [cursor=pointer]
+      - navigation "Search verticals" [ref=e10]:
+        - link "Web" [ref=e11] [cursor=pointer]:
+          - /url: /?q=cat
+        - link "Images" [ref=e12] [cursor=pointer]:
+          - /url: /images?q=cat
+        - link "Videos" [ref=e13] [cursor=pointer]:
+          - /url: /videos?q=cat
+        - link "News" [ref=e14] [cursor=pointer]:
+          - /url: /news?q=cat
+        - link "Wiki" [ref=e15] [cursor=pointer]:
+          - /url: /wiki/cat
+  - main [ref=e16]:
+    - heading "Image Results" [level=2] [ref=e17]
+    - paragraph [ref=e18]: Showing results for "cat" — 10 results.
+    - list [ref=e19]:
+      - listitem [ref=e20]:
+        - link "Image result bing_images" [ref=e21] [cursor=pointer]:
+          - /url: http://printables.uk.com/cat-pictures-printable/
+          - img "Image result" [ref=e22]
+          - generic [ref=e23]: bing_images
+      - listitem [ref=e24]:
+        - link "Image result bing_images" [ref=e25] [cursor=pointer]:
+          - /url: https://myrocketbook.com/the-cat-cats-文法/
+          - img "Image result" [ref=e26]
+          - generic [ref=e27]: bing_images
+      - listitem [ref=e28]:
+        - link "Image result bing_images" [ref=e29] [cursor=pointer]:
+          - /url: https://dinoanimals.com/animals/domestic-cat/
+          - img "Image result" [ref=e30]
+          - generic [ref=e31]: bing_images
+      - listitem [ref=e32]:
+        - link "Image result bing_images" [ref=e33] [cursor=pointer]:
+          - /url: https://www.pexels.com/search/cat/
+          - img "Image result" [ref=e34]
+          - generic [ref=e35]: bing_images
+      - listitem [ref=e36]:
+        - link "Image result bing_images" [ref=e37] [cursor=pointer]:
+          - /url: https://dinoanimals.com/animals/domestic-cat/
+          - img "Image result" [ref=e38]
+          - generic [ref=e39]: bing_images
+      - listitem [ref=e40]:
+        - link "Image result bing_images" [ref=e41] [cursor=pointer]:
+          - /url: https://www.catster.com/cat-breeds/silent-cat-breeds/
+          - img "Image result" [ref=e42]
+          - generic [ref=e43]: bing_images
+      - listitem [ref=e44]:
+        - link "Types Of Domestic House Cats.Html Types Of Domestic House Cats.Html bing_images" [ref=e45] [cursor=pointer]:
+          - /url: https://storage.googleapis.com/duqacleyotpyue/types-of-domestic-house-cats.html
+          - img "Types Of Domestic House Cats.Html" [ref=e46]
+          - generic [ref=e47]: Types Of Domestic House Cats.Html
+          - generic [ref=e48]: bing_images
+      - listitem [ref=e49]:
+        - link "8 House Cat Breeds 8 House Cat Breeds bing_images" [ref=e50] [cursor=pointer]:
+          - /url: https://spotpetinsurance.ca/blog/breed-tips/8-house-cat-breeds
+          - img "8 House Cat Breeds" [ref=e51]
+          - generic [ref=e52]: 8 House Cat Breeds
+          - generic [ref=e53]: bing_images
+      - listitem [ref=e54]:
+        - link "Domestic Cat Guide Domestic Cat Guide bing_images" [ref=e55] [cursor=pointer]:
+          - /url: https://www.lassie.co/en/articles/catbreeds/domestic-cat-guide
+          - img "Domestic Cat Guide" [ref=e56]
+          - generic [ref=e57]: Domestic Cat Guide
+          - generic [ref=e58]: bing_images
+      - listitem [ref=e59]:
+        - link "Types Of Domestic House Cats.Html Types Of Domestic House Cats.Html bing_images" [ref=e60] [cursor=pointer]:
+          - /url: https://storage.googleapis.com/duqacleyotpyue/types-of-domestic-house-cats.html
+          - img "Types Of Domestic House Cats.Html" [ref=e61]
+          - generic [ref=e62]: Types Of Domestic House Cats.Html
+          - generic [ref=e63]: bing_images
+  - contentinfo [ref=e64]:
+    - generic [ref=e65]:
+      - generic [ref=e66]:
+        - strong [ref=e67]: Sodeom
+        - list [ref=e68]:
+          - listitem [ref=e69]:
+            - link "About" [ref=e70] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e71]:
+            - link "Contact & Feedback" [ref=e72] [cursor=pointer]:
+              - /url: /contact
+          - listitem [ref=e73]:
+            - link "Privacy Policy" [ref=e74] [cursor=pointer]:
+              - /url: /privacy-policy
+          - listitem [ref=e75]:
+            - link "Terms" [ref=e76] [cursor=pointer]:
+              - /url: /terms
+      - generic [ref=e77]:
+        - strong [ref=e78]: Services
+        - list [ref=e79]:
+          - listitem [ref=e80]:
+            - link "All Services" [ref=e81] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=e82]:
+            - link "Sodi AI" [ref=e83] [cursor=pointer]:
+              - /url: /services/ai
+          - listitem [ref=e84]:
+            - link "Software" [ref=e85] [cursor=pointer]:
+              - /url: /services/software
+          - listitem [ref=e86]:
+            - link "Webs" [ref=e87] [cursor=pointer]:
+              - /url: /services/webs
+          - listitem [ref=e88]:
+            - link "Fun Projects" [ref=e89] [cursor=pointer]:
+              - /url: /funprojects
+      - generic [ref=e90]:
+        - strong [ref=e91]: Resources
+        - list [ref=e92]:
+          - listitem [ref=e93]:
+            - link "FAQ" [ref=e94] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=e95]:
+            - link "API Docs" [ref=e96] [cursor=pointer]:
+              - /url: /apis
+          - listitem [ref=e97]:
+            - link "GitHub" [ref=e98] [cursor=pointer]:
+              - /url: https://github.com/sodeom
+      - generic [ref=e99]:
+        - strong [ref=e100]: Featured on
+        - list [ref=e101]:
+          - listitem [ref=e102]:
+            - link "AlternativeTo" [ref=e103] [cursor=pointer]:
+              - /url: https://alternativeto.net/software/sodeom/
+          - listitem [ref=e104]:
+            - link "Product Hunt" [ref=e105] [cursor=pointer]:
+              - /url: https://www.producthunt.com/products/sodeom
+          - listitem [ref=e106]:
+            - link "GitHub Repo" [ref=e107] [cursor=pointer]:
+              - /url: https://github.com/sodeom/sodeom
+      - generic [ref=e108]:
+        - generic [ref=e109]: Beta
+        - generic [ref=e110]: © 2026 Sodeom. Independent privacy search.
+        - generic [ref=e111]: Built by Abdul Hadi.

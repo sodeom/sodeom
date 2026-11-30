@@ -6,6 +6,7 @@ spell corrections, suggestions, infoboxes (wiki panels), and instant answers.
 Uses only the local SearXNG instance.
 """
 
+import html
 import json
 import logging
 import re
@@ -358,8 +359,8 @@ def _search_images_direct(query: str) -> "dict | None":
                 continue
 
             # Get image URLs
-            purl = data.get("purl", "")  # page URL
-            img_url = data.get("turl", "") or data.get("iurl", "") or data.get("murl", "")
+            purl = html.unescape(data.get("purl", "") or "")  # page URL
+            img_url = html.unescape(data.get("turl", "") or data.get("iurl", "") or data.get("murl", "") or "")
             if not img_url or img_url in seen:
                 continue
             seen.add(img_url)
@@ -534,11 +535,15 @@ def _search_videos_direct(query: str) -> "dict | None":
             data = _search_direct_via_proxy(query)
         if not (data and data.get("results")):
             return None
+        def _yt_thumb(url: str) -> str:
+            m = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([A-Za-z0-9_-]{11})", url or "")
+            return f"https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" if m else ""
+
         results = [
             {
                 "title": r.get("title", ""),
                 "url": r.get("url", ""),
-                "thumbnail": "",
+                "thumbnail": _yt_thumb(r.get("url", "")),
                 "length": "",
                 "author": "",
                 "source": "brave",
@@ -580,10 +585,15 @@ def _search_news_direct(query: str) -> "dict | None":
             link = (item.findtext("link") or "").strip()
             desc = (item.findtext("description") or "").strip()
             pub = (item.findtext("pubDate") or "").strip()
-            source_el = item.find("{https://www.bing.com/news/search?q=}Source")
+            # Elements live in a namespace equal to the request URL, so match by local name.
             source = ""
-            if source_el is not None and (source_el.text or "").strip():
-                source = source_el.text.strip()
+            thumb = ""
+            for el in item:
+                local = el.tag.split("}")[-1]
+                if local == "Source" and (el.text or "").strip():
+                    source = el.text.strip()
+                elif local == "Image" and (el.text or "").strip():
+                    thumb = el.text.strip()
             # Extract real article URL from Bing redirect (optional)
             try:
                 parsed = urlparse(link)
@@ -593,8 +603,9 @@ def _search_news_direct(query: str) -> "dict | None":
                         link = unquote(qs["url"][0])
             except Exception:
                 pass
-            img_el = item.find("{https://www.bing.com/news/search?q=}Image")
-            thumb = (img_el.text or "").strip() if img_el is not None else ""
+            # Upgrade http thumbnails to https to avoid mixed-content blocking.
+            if thumb.startswith("http://"):
+                thumb = "https://" + thumb[len("http://"):]
             results.append(
                 {
                     "title": title,
@@ -603,6 +614,8 @@ def _search_news_direct(query: str) -> "dict | None":
                     "publishedDate": pub,
                     "source": source or "bing_news",
                     "engine": "bing_news",
+                    "thumbnail": thumb,
+                    "img_src": thumb,
                 }
             )
         if not results:
@@ -731,6 +744,13 @@ def search_images(query: str, page: int = 1, language: str = "en") -> dict:
     for r in data.get("results", []):
         img_url = r.get("img_src", "") or r.get("url", "")
         thumb = r.get("thumbnail_src", "") or r.get("thumbnail", "") or img_url
+        # Avoid mixed-content/CSP blocks: prefer https when the host supports it.
+        for _v in (img_url, thumb):
+            pass
+        if img_url.startswith("http://"):
+            img_url = "https://" + img_url[len("http://"):]
+        if thumb.startswith("http://"):
+            thumb = "https://" + thumb[len("http://"):]
         combined = f"{r.get('title', '')} {img_url}"
         if not _is_safe(combined):
             continue
@@ -889,7 +909,7 @@ def search_news(query: str, page: int = 1, language: str = "en") -> dict:
                 "source": r.get("source", r.get("engine", "")),
                 "engine": r.get("engine", ""),
                 "publishedDate": r.get("publishedDate", ""),
-                "thumbnail": r.get("thumbnail", "") or r.get("img_src", ""),
+                "thumbnail": (r.get("thumbnail", "") or r.get("img_src", "")).replace("http://", "https://", 1),
             }
         )
 
