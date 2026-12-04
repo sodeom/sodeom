@@ -24,9 +24,11 @@ Create `/home/sodi/sodeom/.env` with:
 FLASK_SECRET_KEY=your-random-secret-key-here
 PROXY_WORKER_URL=https://myproxy.abdulhadijunaidahmedkhan.workers.dev
 
-# Use external SearXNG (avoids subprocess issues)
-SEARXNG_URL=https://searx.be
-SEARXNG_FALLBACKS=https://search.sapti.me,https://searx.fmac.xyz
+# Optional: external SearXNG, only if its host is allowlisted on the free plan.
+# If it is not allowlisted, omit SEARXNG_URL — the app falls back to Bing RSS
+# and Bing Images through the Cloudflare Worker (workers.dev is allowlisted).
+# SEARXNG_URL=https://your-allowlisted-searx.example
+SEARCH_ALLOWLIST_ONLY=1   # fail fast on non-allowlisted hosts (default)
 ```
 
 ### **2. Update PythonAnywhere Web App Configuration**

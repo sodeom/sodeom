@@ -12,7 +12,7 @@ import logging
 import re
 import threading
 import time
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -68,11 +68,65 @@ _http_adapter = HTTPAdapter(pool_connections=10, pool_maxsize=20)
 _session.mount("http://", _http_adapter)
 _session.mount("https://", _http_adapter)
 
+# ---------------------------------------------------------------------------
+# Outbound host allowlist
+# ---------------------------------------------------------------------------
+# PythonAnywhere free accounts can only reach allowlisted domains:
+# https://www.pythonanywhere.com/whitelist/
+# On by default so production never burns time timing out on unreachable hosts.
+# Set SEARCH_ALLOWLIST_ONLY=0 to allow any host, or extend the list with
+# SEARCH_ALLOWED_DOMAINS="example.com,searx.example.org".
+_ALLOWLIST_ONLY = os.getenv("SEARCH_ALLOWLIST_ONLY", "1").strip().lower() in (
+    "1", "true", "yes", "on",
+)
+_PA_ALLOWED_SUFFIXES = (
+    "bing.com",
+    "mm.bing.net",
+    "workers.dev",
+    "ytimg.com",
+    "wikipedia.org",
+    "wikimedia.org",
+    "wiktionary.org",
+)
+_EXTRA_ALLOWED_SUFFIXES = tuple(
+    d.strip().lower().lstrip(".")
+    for d in os.getenv("SEARCH_ALLOWED_DOMAINS", "").split(",")
+    if d.strip()
+)
+_ALLOWED_SUFFIXES = _PA_ALLOWED_SUFFIXES + _EXTRA_ALLOWED_SUFFIXES
+
+
+def _host_allowed(url: str) -> bool:
+    """True when `url` points at a host reachable from this deployment."""
+    if not _ALLOWLIST_ONLY:
+        return True
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return True
+    return any(host == suffix or host.endswith("." + suffix) for suffix in _ALLOWED_SUFFIXES)
+
+
+def _http_get(url: str, **kwargs):
+    """requests.get that fails fast for non-allowlisted hosts."""
+    if not _host_allowed(url):
+        raise RuntimeError(f"host not on allowlist: {urlparse(url).hostname}")
+    return _session.get(url, **kwargs)
+
+
+def host_allowed(url: str) -> bool:
+    """Public allowlist check for other modules (MCP fetch_url, etc.)."""
+    return _host_allowed(url)
+
 
 def _local_port_open(timeout: float = 0.3) -> bool:
     """Return True if local SearXNG is listening on localhost:8888."""
     try:
-        resp = _session.get(f"{_LOCAL_INSTANCE}/healthz", timeout=timeout)
+        resp = _http_get(f"{_LOCAL_INSTANCE}/healthz", timeout=timeout)
         return resp.status_code in (200, 404)
     except Exception:
         return False
@@ -147,7 +201,11 @@ def _get_instances():
     instances = []
     if not _local_start_disabled():
         instances.append(_LOCAL_INSTANCE)
-    if _EXTERNAL_INSTANCE and _EXTERNAL_INSTANCE != _LOCAL_INSTANCE:
+    if (
+        _EXTERNAL_INSTANCE
+        and _EXTERNAL_INSTANCE != _LOCAL_INSTANCE
+        and _host_allowed(_EXTERNAL_INSTANCE)
+    ):
         instances.append(_EXTERNAL_INSTANCE)
     # External-only mode with no configured external instance (common on
     # PythonAnywhere free before SEARXNG_URL is set): return no local instance
@@ -166,7 +224,7 @@ def _search_direct_via_proxy(query: str) -> "dict | None":
 
         url = f"https://www.bing.com/search?q={quote(query, safe='')}&format=rss"
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
-        resp = requests.get(proxied, timeout=12, headers={"User-Agent": "Mozilla/5.0"})
+        resp = _http_get(proxied, timeout=12, headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code == 200:
             root = ET.fromstring(resp.text)
             results = []
@@ -222,7 +280,7 @@ def _search_direct_via_proxy_brave(query: str) -> "dict | None":
 
         url = f"https://search.brave.com/search?q={quote(query, safe='')}"
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
-        resp = requests.get(
+        resp = _http_get(
             proxied,
             timeout=15,
             headers={
@@ -341,7 +399,7 @@ def _search_images_direct(query: str) -> "dict | None":
         # Use Bing Images through proxy
         url = f"https://www.bing.com/images/search?q={quote(query, safe='')}"
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
-        resp = requests.get(proxied, timeout=15, headers={
+        resp = _http_get(proxied, timeout=15, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         })
         if resp.status_code != 200:
@@ -413,14 +471,14 @@ def _fetch_instance(base_url: str, params: dict, timeout: int) -> "dict | None":
 
             full_url = f"{search_url}?{urlencode(params)}"
             proxied_url = _proxy_url(full_url)
-            resp = _session.get(
+            resp = _http_get(
                 proxied_url,
                 headers=HEADERS,
                 timeout=timeout,
             )
         else:
             # Direct request (localhost or no proxy)
-            resp = _session.get(
+            resp = _http_get(
                 search_url,
                 params=params,
                 headers=HEADERS,
@@ -576,7 +634,7 @@ def _search_news_direct(query: str) -> "dict | None":
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
         import requests
 
-        resp = requests.get(
+        resp = _http_get(
             proxied, timeout=12, headers={"User-Agent": "Mozilla/5.0"}
         )
         if resp.status_code != 200:
@@ -639,7 +697,7 @@ def _search_wiki_direct(query: str) -> "dict | None":
 
         url = "https://en.wikipedia.org/w/api.php?" + "action=opensearch&format=json&limit=5&search=" + quote(query, safe="")
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
-        resp = requests.get(proxied, timeout=10, headers={"User-Agent": "Mozilla/5.0"})
+        resp = _http_get(proxied, timeout=10, headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code != 200:
             return None
         data = resp.json()

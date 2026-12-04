@@ -30,6 +30,7 @@ bash test.sh [BASE_URL]           # deployed-instance diagnostic
 - Root-level `results.py`/`userdb.py` are shims; edit `search/results.py`/`db/userdb.py`.
 - AI: `client` and `_DEFAULT_MODEL` chosen at import from env (`OLLAMA_API_KEY`+`OPENAI_ENDPOINT`+`MODEL_NAME` > `MISTRAL_API_KEY` > `GITHUB_TOKEN` > none). `_DEFAULT_MODEL` defaults to `mistral-small-latest` when no key (routes error). `DEFAULT_MODEL` env overrides the model string only; it does not create a client. OpenCode models require `OPENCODE_API_KEY` and route to the OpenCode endpoint independently.
 - `PROXY_WORKER_URL` has a hardcoded default worker, so unset it leaves the proxy enabled. Setting it to an empty string disables the Python-side proxy (`_USE_PROXY` false) but the proxy subprocess still starts and serves port 8080.
+- Outbound calls in `search/results.py` go through `_http_get()`, which fails fast for hosts outside the PythonAnywhere free allowlist (`bing.com`, `mm.bing.net`, `workers.dev`, `ytimg.com`, `wikipedia.org`, `wikimedia.org`). `SEARCH_ALLOWLIST_ONLY=0` disables the check; `SEARCH_ALLOWED_DOMAINS` adds suffixes. `_get_instances()` drops a non-allowlisted `SEARXNG_URL` instead of timing out on it.
 - If `OLLAMA_API_KEY` (URL) + `OPENAI_ENDPOINT` (key) + `MODEL_NAME` are set, they take precedence for the AI client, `DEFAULT_MODEL` becomes `MODEL_NAME`, and `/v1/models` exposes only that model.
 - Watchdog restarts SearXNG if port 8888 dies; it does not restart the port-8080 proxy.
 - CSS cache busting: `static_ver` in templates is MD5 of `static/*.css` only (non-recursive).
@@ -41,6 +42,8 @@ FLASK_SECRET_KEY=...            # random per-process key if unset
 FLASK_DEBUG=1                   # enables debug in app.py/main.py
 SEARXNG_URL=https://searx.be    # single external fallback, production/PythonAnywhere
 SEARXNG_DISABLE_LOCAL_START=1   # required for external-only deployments
+SEARCH_ALLOWLIST_ONLY=1         # default: skip non-allowlisted outbound hosts (PA free tier)
+SEARCH_ALLOWED_DOMAINS=a.com,b.org  # extra host suffixes for the allowlist
 SEARXNG_PYTHON=/path/to/python  # interpreter for SearXNG subprocess
 PROXY_WORKER_URL=https://...    # Cloudflare Worker for restricted hosts (hardcoded default if unset)
 USER_DB_PATH=/path/userdb.sqlite3

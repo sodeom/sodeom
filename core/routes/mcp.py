@@ -27,6 +27,7 @@ import requests
 from flask import Blueprint, Response, jsonify, request
 
 from search.results import (
+    host_allowed,
     search_images,
     search_news,
     search_videos,
@@ -375,6 +376,8 @@ def _html_to_text(html: str) -> str:
 
 def _tool_fetch(args: dict) -> str:
     url = _check_url(args.get("url"))
+    if not host_allowed(url):
+        raise ValueError(f"Host not allowlisted on this deployment: {url}")
     try:
         max_chars = int(args.get("max_chars", MAX_PAGE_CHARS) or MAX_PAGE_CHARS)
     except (TypeError, ValueError):
