@@ -213,10 +213,43 @@ def _get_instances():
     return instances
 
 
-def _search_direct_via_proxy(query: str) -> "dict | None":
-    """Direct fallback for web search. Uses Bing RSS first (fast/robust), then Brave."""
-    if not _USE_PROXY:
+_MAX_WEB_PAGES = 3
+_SEARCH_MAX_PAGES = {
+    "general": _MAX_WEB_PAGES,
+    "videos": _MAX_WEB_PAGES,
+    "images": 2,
+    "news": 5,
+}
+
+
+def max_pages(category: str = "general") -> int:
+    """Last page worth requesting for a category.
+
+    The direct fallbacks have finite pagination (Brave stops at page 3, Bing
+    images only serves page 1, DDG images rate-limits after two pages).  A
+    real SearXNG instance can paginate normally, so don't cap it.
+    """
+    if not (_local_start_disabled() and not _get_instances()):
+        return 1000
+    return _SEARCH_MAX_PAGES.get(category, _MAX_WEB_PAGES)
+
+
+def _search_direct_via_proxy(query: str, page: int = 1) -> "dict | None":
+    """Direct fallback for web search.
+
+    Brave returns 20 results per page and honours its 0-based ``offset``
+    parameter, so pages 1-3 come from Brave. Bing RSS is the page-1 fallback
+    when Brave is rate-limited (it ignores ``first`` and always returns 10).
+    """
+    if not _USE_PROXY or page > _MAX_WEB_PAGES:
         return None
+
+    brave = _search_direct_via_proxy_brave(query, page)
+    if brave:
+        return brave
+    if page > 1:
+        return None
+
     try:
         import requests
         import xml.etree.ElementTree as ET
@@ -264,14 +297,10 @@ def _search_direct_via_proxy(query: str) -> "dict | None":
     except Exception as e:
         logger.debug("[Direct Bing RSS] Fallback failed: %s", e)
 
-    # Fall back to the previous Brave parser if Bing RSS fails.
-    try:
-        return _search_direct_via_proxy_brave(query)
-    except Exception:
-        return None
+    return None
 
 
-def _search_direct_via_proxy_brave(query: str) -> "dict | None":
+def _search_direct_via_proxy_brave(query: str, page: int = 1) -> "dict | None":
     """Fallback: search directly via proxy using Brave."""
     if not _USE_PROXY:
         return None
@@ -279,6 +308,9 @@ def _search_direct_via_proxy_brave(query: str) -> "dict | None":
         import requests
 
         url = f"https://search.brave.com/search?q={quote(query, safe='')}"
+        if page > 1:
+            # Brave pages are 0-based.
+            url += f"&offset={page - 1}"
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
         resp = _http_get(
             proxied,
@@ -307,9 +339,34 @@ def _search_direct_via_proxy_brave(query: str) -> "dict | None":
     return None
 
 
-def _parse_brave_results(html: str) -> list[dict]:
+def _brave_destination(pretty: str, fallback: str) -> str:
+    """Rebuild a display URL from Brave's pretty URL line.
+
+    Brave wraps result links in ``search.brave.com/go/v1/<token>``.  Its
+    ``snippet-url`` element contains the site as text
+    (``https:// en.wikipedia.org › wiki › Cat``); this is a shortened
+    breadcrumb, so only the host part is guaranteed to be accurate.
+    """
+    if not pretty:
+        return fallback
+    text = re.sub(r"\s*›\s*", "/", pretty)
+    text = re.sub(r"^(https?):\s*/\s*/\s*", r"\1://", text)
+    text = text.replace(" ", "")
+    if not text.startswith(("http://", "https://")):
+        return fallback
+    try:
+        host = text.split("/")[2]
+    except IndexError:
+        return fallback
+    if "." not in host or host.endswith("search.brave.com"):
+        return fallback
+    return text
+
+
+def _parse_brave_results(html: str, limit: int = 20) -> list[dict]:
     """Extract clean title/url/description from Brave SERP HTML (regex, fast)."""
     import html as _html
+    from urllib.parse import urlparse
 
     def _strip(text: str) -> str:
         text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
@@ -321,7 +378,7 @@ def _parse_brave_results(html: str) -> list[dict]:
     seen_urls = set()
     marker = "<div class=\"snippet"
     pos = 0
-    while len(results) < 10:
+    while len(results) < limit:
         start = html.find(marker, pos)
         if start < 0:
             break
@@ -332,15 +389,14 @@ def _parse_brave_results(html: str) -> list[dict]:
             pos = start + 1 if nxt < 0 else nxt
             continue
 
-        link_match = re.search(r'<a href="(https?://[^"]+)"', seg)
+        link_match = re.search(r'<a href="((?:https?://|/go/)[^"]+)"', seg)
         if not link_match:
             pos = start + 1 if nxt < 0 else nxt
             continue
 
         href = link_match.group(1)
-        if href in seen_urls:
-            pos = start + 1 if nxt < 0 else nxt
-            continue
+        if href.startswith("/"):
+            href = "https://search.brave.com" + href
 
         title_match = re.search(
             r'class="title search-snippet-title[^"]*"[^>]*>(.*?)</div>', seg, re.S
@@ -358,91 +414,241 @@ def _parse_brave_results(html: str) -> list[dict]:
         desc = _strip(content_match.group(1)) if content_match else ""
         desc = " ".join(desc.split())[:220]
 
-        if (title or desc) and len(title) <= 120:
-            if not title_match and not content_match:
-                # Skip empty/nav cards
-                pos = start + 1 if nxt < 0 else nxt
-                continue
+        if not title_match and not content_match:
+            # Skip empty/nav cards
+            pos = start + 1 if nxt < 0 else nxt
+            continue
 
-            domain_fallback = False
-            if not title:
-                from urllib.parse import urlparse
+        # Brave wraps clicks in /go/v1/<token>.  The token resolves to the
+        # real site, while the pretty line is only a shortened breadcrumb, so
+        # keep the redirect as the link and use the breadcrumb for display.
+        url = href
+        if url in seen_urls:
+            pos = start + 1 if nxt < 0 else nxt
+            continue
+        seen_urls.add(url)
 
-                domain = urlparse(href).netloc
-                if domain.startswith("www."):
-                    domain = domain[4:]
-                title = domain or href[:60]
+        display_url = _brave_destination(pretty, "") or url
+        parsed = urlparse(display_url)
+        display = parsed.netloc
+        if display.startswith("www."):
+            display = display[4:]
+        if not display:
+            display = urlparse(url).netloc
 
-            seen_urls.add(href)
-            results.append(
-                {
-                    "title": title[:120],
-                    "url": href,
-                    "pretty_url": pretty[:120],
-                    "content": desc,
-                    "engine": "brave",
-                }
-            )
+        if not title:
+            title = display or url[:60]
+
+        results.append(
+            {
+                "title": title[:120],
+                "url": url,
+                "pretty_url": display[:120],
+                "content": desc,
+                "engine": "brave",
+            }
+        )
 
         pos = start + 1 if nxt < 0 else nxt
 
     return results
 
 
-def _search_images_direct(query: str) -> "dict | None":
-    """Fallback: search images directly via proxy using Bing Images."""
+_IMAGES_PER_PAGE = 50
+
+
+def _search_images_ddg(query: str, page: int = 1) -> "dict | None":
+    """DuckDuckGo image JSON via the worker proxy (real pagination via ``s``)."""
     if not _USE_PROXY:
         return None
+    cache_key = f"ddg-images:{query.strip().lower()}:{page}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
     try:
-        import requests
         from urllib.parse import quote
-        # Use Bing Images through proxy
-        url = f"https://www.bing.com/images/search?q={quote(query, safe='')}"
-        proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
-        resp = _http_get(proxied, timeout=15, headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        })
+
+        ddg_headers = {
+            "User-Agent": HEADERS["User-Agent"],
+            "Accept-Language": "en-US,en;q=0.9",
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "Referer": "https://duckduckgo.com/",
+        }
+        offset = max(0, (page - 1) * _IMAGES_PER_PAGE)
+
+        # 1. Get a vqd token from the image search page.
+        token_url = (
+            "https://duckduckgo.com/?q="
+            f"{quote(query, safe='')}&iar=images&iax=images&ia=images"
+        )
+        resp = _http_get(
+            _proxy_url(token_url), timeout=12, headers=ddg_headers
+        )
         if resp.status_code != 200:
             return None
+        token_match = re.search(r'vqd=["\']?([\d-]+)', resp.text)
+        if not token_match:
+            return None
+        vqd = token_match.group(1)
 
-        # Parse Bing Images HTML via regex (avoid heavy BeautifulSoup)
+        # 2. Fetch the JSON result page. DDG sometimes answers 403/202 under
+        # load, so retry once before giving up.
+        json_url = (
+            "https://duckduckgo.com/i.js?l=us-en&o=json&q="
+            f"{quote(query, safe='')}&vqd={vqd}&f=,,,&p=1&s={offset}"
+        )
+        payload = None
+        for attempt in range(2):
+            resp = _http_get(
+                _proxy_url(json_url), timeout=12, headers=ddg_headers
+            )
+            if resp.status_code == 200:
+                try:
+                    payload = resp.json()
+                except ValueError:
+                    payload = None
+                if payload:
+                    break
+            if attempt == 0:
+                time.sleep(0.4)
+        if not payload:
+            return None
+
         results = []
         seen = set()
-
-        for raw_m in re.findall(r'm="(\{[^"]*\})"', resp.text):
-            m_data = raw_m.replace("&quot;", "\"").replace("&#39;", "'")
-            try:
-                data = json.loads(m_data)
-            except Exception:
-                continue
-
-            # Get image URLs
-            purl = html.unescape(data.get("purl", "") or "")  # page URL
-            img_url = html.unescape(data.get("turl", "") or data.get("iurl", "") or data.get("murl", "") or "")
+        for item in payload.get("results", []):
+            img_url = _image_url(
+                item.get("image") or item.get("thumbnail") or ""
+            )
             if not img_url or img_url in seen:
                 continue
             seen.add(img_url)
-
-            # Get title from page URL
-            title = purl.split("/")[-1] if purl else query
-            title = title.replace("-", " ").replace("_", " ").title()[:50]
-
-            results.append({
-                "title": title,
-                "url": purl,
-                "img_src": img_url,
-                "thumbnail": img_url,
-                "source": "bing_images",
-                "resolution": "",
-                "engine": "bing_images",
-            })
-            if len(results) >= 10:
+            width, height = item.get("width"), item.get("height")
+            results.append(
+                {
+                    "title": (item.get("title") or "").strip()[:120] or query,
+                    "url": item.get("url") or img_url,
+                    "img_src": img_url,
+                    "thumbnail": _image_url(
+                        item.get("thumbnail") or img_url
+                    ),
+                    "source": item.get("source") or "duckduckgo",
+                    "resolution": f"{width}x{height}" if width and height else "",
+                    "engine": "duckduckgo",
+                }
+            )
+            if len(results) >= _IMAGES_PER_PAGE:
                 break
 
         if results:
-            return {"results": results, "answers": [], "suggestions": [], "infoboxes": []}
+            data = {
+                "results": results,
+                "answers": [],
+                "suggestions": [],
+                "infoboxes": [],
+            }
+            _cache_set(cache_key, data, ttl=300)
+            return data
     except Exception as e:
-        logger.debug("[Direct Images] Fallback failed: %s", e)
+        logger.debug("[Direct Images/DDG] Fallback failed: %s", e)
+    return None
+
+
+def _search_images_bing(query: str) -> "dict | None":
+    """Bing Images fallback (first page only: Bing ignores ``first`` for bots)."""
+    cache_key = f"bing-images:{query.strip().lower()}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        import requests
+        from urllib.parse import quote
+        # Ask for a bigger batch than the default 10.
+        url = f"https://www.bing.com/images/search?q={quote(query, safe='')}&count=35"
+        sources = []
+        # bing.com is on the PythonAnywhere allowlist, so try it directly first.
+        try:
+            resp = _http_get(
+                url,
+                timeout=12,
+                headers={
+                    "User-Agent": HEADERS["User-Agent"],
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+            )
+            if resp.status_code == 200:
+                sources.append(resp.text)
+        except Exception as e:
+            logger.debug("[Direct Images/Bing] Direct failed: %s", e)
+
+        if _USE_PROXY:
+            try:
+                proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
+                resp = _http_get(
+                    proxied,
+                    timeout=15,
+                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+                )
+                if resp.status_code == 200:
+                    sources.append(resp.text)
+            except Exception as e:
+                logger.debug("[Direct Images/Bing] Proxy failed: %s", e)
+
+        results = []
+        seen = set()
+        for text in sources:
+            for raw_m in re.findall(r'm="(\{[^"]*\})"', text):
+                m_data = raw_m.replace("&quot;", "\"").replace("&#39;", "'")
+                try:
+                    data = json.loads(m_data)
+                except Exception:
+                    continue
+
+                purl = html.unescape(data.get("purl", "") or "")
+                img_url = html.unescape(
+                    data.get("turl", "") or data.get("iurl", "") or data.get("murl", "") or ""
+                )
+                if not img_url or img_url in seen:
+                    continue
+                seen.add(img_url)
+
+                title = purl.split("/")[-1] if purl else query
+                title = title.replace("-", " ").replace("_", " ").title()[:50]
+
+                results.append(
+                    {
+                        "title": title,
+                        "url": purl,
+                        "img_src": img_url,
+                        "thumbnail": img_url,
+                        "source": "bing_images",
+                        "resolution": "",
+                        "engine": "bing_images",
+                    }
+                )
+                if len(results) >= 35:
+                    break
+            if results:
+                break
+
+        if results:
+            data = {"results": results, "answers": [], "suggestions": [], "infoboxes": []}
+            _cache_set(cache_key, data, ttl=600)
+            return data
+    except Exception as e:
+        logger.debug("[Direct Images/Bing] Fallback failed: %s", e)
+    return None
+
+
+def _search_images_direct(query: str, page: int = 1) -> "dict | None":
+    """Fallback: paginated DuckDuckGo images, then Bing Images (page 1)."""
+    data = _search_images_ddg(query, page)
+    if data and data.get("results"):
+        return data
+
+    # Bing ignores ``first`` for anonymous requests, so it only serves page 1.
+    if page == 1:
+        return _search_images_bing(query)
     return None
 
 
@@ -553,7 +759,7 @@ def _query_searxng(params: dict, timeout: int = 6) -> "dict | None":
         if category in ("", "general"):
             query = params.get("q", "")
             logger.debug("[SearXNG] Trying direct search for: %s", query)
-            direct = _search_direct_via_proxy(query)
+            direct = _search_direct_via_proxy(query, params.get("pageno", 1))
             if direct and direct.get("results"):
                 _cache_set(cache_key, direct)
                 return direct
@@ -587,14 +793,14 @@ def _filter_results(results: list[dict]) -> list[dict]:
     return safe
 
 
-def _search_videos_direct(query: str) -> "dict | None":
+def _search_videos_direct(query: str, page: int = 1) -> "dict | None":
     """Direct fallback for videos (free-plan): reuse Brave results for video-friendly links."""
     if not _USE_PROXY:
         return None
     try:
-        data = _search_direct_via_proxy(f"{query} site:youtube.com")
+        data = _search_direct_via_proxy(f"{query} site:youtube.com", page)
         if not (data and data.get("results")):
-            data = _search_direct_via_proxy(query)
+            data = _search_direct_via_proxy(query, page)
         if not (data and data.get("results")):
             return None
         def _yt_thumb(url: str) -> str:
@@ -622,15 +828,19 @@ def _search_videos_direct(query: str) -> "dict | None":
     return None
 
 
-def _search_news_direct(query: str) -> "dict | None":
-    """Direct fallback for news via Bing News RSS."""
+def _search_news_direct(query: str, page: int = 1) -> "dict | None":
+    """Direct fallback for news via Bing News RSS (paginated with ``first``)."""
     if not _USE_PROXY:
         return None
     try:
         import xml.etree.ElementTree as ET
         from urllib.parse import quote, unquote, urlparse, parse_qs
 
-        url = f"https://www.bing.com/news/search?q={quote(query, safe='')}&format=rss"
+        first = max(0, (page - 1) * 10) + 1
+        url = (
+            f"https://www.bing.com/news/search?q={quote(query, safe='')}"
+            f"&format=rss&first={first}&count=20"
+        )
         proxied = f"{_PROXY_WORKER_URL}/?url={quote(url, safe='')}"
         import requests
 
@@ -642,7 +852,7 @@ def _search_news_direct(query: str) -> "dict | None":
 
         root = ET.fromstring(resp.text)
         results = []
-        for item in root.findall(".//item")[:10]:
+        for item in root.findall(".//item")[:20]:
             title = (item.findtext("title") or "").strip()
             link = (item.findtext("link") or "").strip()
             desc = (item.findtext("description") or "").strip()
@@ -845,9 +1055,9 @@ def search_images(query: str, page: int = 1, language: str = "en") -> dict:
     images = _normalize_images(data) if data else []
 
     # If SearXNG returned no usable image URLs (e.g. a web-results fallback),
-    # use the direct Bing Images fallback instead.
+    # use the direct paginated image fallback instead.
     if not images:
-        direct = _search_images_direct(query)
+        direct = _search_images_direct(query, page)
         if direct and direct.get("results"):
             data = direct
             images = _normalize_images(direct)
@@ -918,7 +1128,7 @@ def search_videos(query: str, page: int = 1, language: str = "en") -> dict:
         data = _query_searxng(params, timeout=6)
 
     if data is None or not data.get("results"):
-        direct = _search_videos_direct(query)
+        direct = _search_videos_direct(query, page)
         if direct and direct.get("results"):
             data = direct
 
@@ -978,7 +1188,7 @@ def search_news(query: str, page: int = 1, language: str = "en") -> dict:
         data = _query_searxng(params, timeout=6)
 
     if data is None or not data.get("results"):
-        direct = _search_news_direct(query)
+        direct = _search_news_direct(query, page)
         if direct and direct.get("results"):
             data = direct
 

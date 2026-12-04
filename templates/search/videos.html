@@ -109,6 +109,20 @@
 <div class="content-card">
   <p>No video results found for "{{ query }}". Try different keywords.</p>
 </div>
+{% endif %} {% if videos and (has_prev or has_next) %}
+<nav class="pagination" aria-label="Pagination">
+  {% if has_prev %}
+  <a href="/videos?q={{ query | urlencode }}&amp;page={{ page - 1 }}">← Previous</a>
+  {% else %}
+  <span class="page-disabled">← Previous</span>
+  {% endif %}
+  <span class="page-info">Page {{ page }}</span>
+  {% if has_next %}
+  <a href="/videos?q={{ query | urlencode }}&amp;page={{ page + 1 }}">Next →</a>
+  {% else %}
+  <span class="page-disabled">Next →</span>
+  {% endif %}
+</nav>
 {% endif %} {% if suggestions %}
 <div class="search-suggestions">
   <span class="suggestions-label">Related searches:</span>

@@ -18,6 +18,7 @@ from flask import (
 
 from core.services.image import install_image
 from search.results import (
+    max_pages,
     search_first_image_url,
     search_images,
     search_news,
@@ -64,7 +65,9 @@ def index():
             results = []
             total_results = 0
 
-    has_next = total_results >= 10 or len(results) >= 10
+    has_next = page < max_pages("general") and (
+        total_results >= 10 or len(results) >= 10
+    )
     has_prev = page > 1
 
     return render_template(
@@ -116,7 +119,9 @@ def indexapi():
             "query": q,
             "page": page,
             "category": category,
-            "has_next": len(results) >= 10,
+            "has_next": page < max_pages(category)
+            and len(results)
+            >= (10 if category == "images" else 5 if category == "news" else 10),
             "has_prev": page > 1,
             "total_results": total_results,
             "suggestions": data.get("suggestions", []),
@@ -259,7 +264,7 @@ def images():
         images=imgs,
         query=q,
         page=page,
-        has_next=len(imgs) >= 20,
+        has_next=page < max_pages("images") and len(imgs) >= 10,
         has_prev=page > 1,
         total_results=total_results,
         suggestions=suggestions,
@@ -295,7 +300,7 @@ def videos():
         videos=vids,
         query=q,
         page=page,
-        has_next=len(vids) >= 10,
+        has_next=page < max_pages("videos") and len(vids) >= 10,
         has_prev=page > 1,
         total_results=total_results,
         suggestions=suggestions,
@@ -331,7 +336,7 @@ def news():
         articles=articles,
         query=q,
         page=page,
-        has_next=len(articles) >= 10,
+        has_next=page < max_pages("news") and len(articles) >= 5,
         has_prev=page > 1,
         total_results=total_results,
         suggestions=suggestions,

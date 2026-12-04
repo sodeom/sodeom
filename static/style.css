@@ -363,6 +363,47 @@ header.search-header:has(.compact-header-row) {
 }
 
 /* =============================================
+   PAGINATION (bottom of results)
+   ============================================= */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 2rem auto 1rem;
+  flex-wrap: wrap;
+}
+
+.pagination a,
+.pagination .page-disabled {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--bg-raised);
+  color: var(--text-2);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all var(--t);
+}
+
+.pagination a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.pagination .page-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination .page-info {
+  color: var(--text-3);
+  font-size: 0.85rem;
+  padding: 0 0.35rem;
+}
+
+/* =============================================
    MAIN
    ============================================= */
 main.container {

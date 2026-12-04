@@ -253,6 +253,22 @@ infoboxes %}
   {% endif %}
 </ul>
 
+{% if results and (has_prev or has_next) %}
+<nav class="pagination" aria-label="Pagination">
+  {% if has_prev %}
+  <a href="/?q={{ query | urlencode }}&amp;page={{ page - 1 }}">← Previous</a>
+  {% else %}
+  <span class="page-disabled">← Previous</span>
+  {% endif %}
+  <span class="page-info">Page {{ page }}</span>
+  {% if has_next %}
+  <a href="/?q={{ query | urlencode }}&amp;page={{ page + 1 }}">Next →</a>
+  {% else %}
+  <span class="page-disabled">Next →</span>
+  {% endif %}
+</nav>
+{% endif %}
+
 {# Suggestions #} {% if suggestions %}
 <div class="search-suggestions">
   <span class="suggestions-label">Related searches:</span>
