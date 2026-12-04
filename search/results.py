@@ -721,36 +721,36 @@ def search_web(query: str, page: int = 1, language: str = "en") -> dict:
 # ---------------------------------------------------------------------------
 
 
-def search_images(query: str, page: int = 1, language: str = "en") -> dict:
-    params = {
-        "q": query,
-        "categories": "images",
-        "pageno": page,
-        "language": language,
-    }
-    if _local_start_disabled() and not _EXTERNAL_INSTANCE:
-        data = None
-    else:
-        data = _query_searxng(params, timeout=6)
+def _image_url(value: str) -> str:
+    """Make an image URL absolute and https where possible."""
+    u = (value or "").strip()
+    if not u:
+        return ""
+    if u.startswith("//"):
+        u = "https:" + u
+    elif u.startswith("/"):
+        base = _EXTERNAL_INSTANCE or _LOCAL_INSTANCE
+        u = base.rstrip("/") + u
+    if u.startswith("http://"):
+        u = "https://" + u[len("http://"):]
+    return u
 
-    # If no usable results, try direct image search fallback
-    if data is None or not data.get("results"):
-        data = _search_images_direct(query)
 
-    if data is None:
-        return _empty_response(query, page)
-
+def _normalize_images(data: dict) -> list:
+    """Keep only results that carry a real image URL (never a page URL)."""
     images = []
     for r in data.get("results", []):
-        img_url = r.get("img_src", "") or r.get("url", "")
-        thumb = r.get("thumbnail_src", "") or r.get("thumbnail", "") or img_url
-        # Avoid mixed-content/CSP blocks: prefer https when the host supports it.
-        for _v in (img_url, thumb):
-            pass
-        if img_url.startswith("http://"):
-            img_url = "https://" + img_url[len("http://"):]
-        if thumb.startswith("http://"):
-            thumb = "https://" + thumb[len("http://"):]
+        img_url = _image_url(
+            r.get("img_src")
+            or r.get("thumbnail_src")
+            or r.get("thumbnail")
+            or ""
+        )
+        if not img_url:
+            continue
+        thumb = _image_url(
+            r.get("thumbnail_src") or r.get("thumbnail") or img_url
+        )
         combined = f"{r.get('title', '')} {img_url}"
         if not _is_safe(combined):
             continue
@@ -765,6 +765,33 @@ def search_images(query: str, page: int = 1, language: str = "en") -> dict:
                 "engine": r.get("engine", ""),
             }
         )
+    return images
+
+
+def search_images(query: str, page: int = 1, language: str = "en") -> dict:
+    params = {
+        "q": query,
+        "categories": "images",
+        "pageno": page,
+        "language": language,
+    }
+    if _local_start_disabled() and not _EXTERNAL_INSTANCE:
+        data = None
+    else:
+        data = _query_searxng(params, timeout=6)
+
+    images = _normalize_images(data) if data else []
+
+    # If SearXNG returned no usable image URLs (e.g. a web-results fallback),
+    # use the direct Bing Images fallback instead.
+    if not images:
+        direct = _search_images_direct(query)
+        if direct and direct.get("results"):
+            data = direct
+            images = _normalize_images(direct)
+
+    if data is None:
+        return _empty_response(query, page)
 
     return {
         "results": images,
@@ -803,7 +830,7 @@ def search_first_image_url(query: str, count: int = 3) -> list[str]:
         return []
     urls = []
     for r in data.get("results", []):
-        img = r.get("img_src", "") or r.get("url", "")
+        img = _image_url(r.get("img_src") or r.get("thumbnail_src") or r.get("thumbnail") or "")
         if img and _is_safe(f"{r.get('title', '')} {img}"):
             urls.append(img)
             if len(urls) >= count:

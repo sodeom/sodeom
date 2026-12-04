@@ -1,0 +1,143 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - img "Sodeom Logo" [ref=e4]
+      - heading "Sodeom Image Search" [level=1] [ref=e5]
+      - paragraph [ref=e6]: Private, fast & clean image search.
+      - search [ref=e7]:
+        - textbox "Search images privately…" [ref=e8]: hi
+        - button "Search" [ref=e9] [cursor=pointer]
+      - navigation "Search verticals" [ref=e10]:
+        - link "Web" [ref=e11] [cursor=pointer]:
+          - /url: /?q=hi
+        - link "Images" [ref=e12] [cursor=pointer]:
+          - /url: /images?q=hi
+        - link "Videos" [ref=e13] [cursor=pointer]:
+          - /url: /videos?q=hi
+        - link "News" [ref=e14] [cursor=pointer]:
+          - /url: /news?q=hi
+        - link "Wiki" [ref=e15] [cursor=pointer]:
+          - /url: /wiki/hi
+  - main [ref=e16]:
+    - heading "Image Results" [level=2] [ref=e17]
+    - paragraph [ref=e18]: Showing results for "hi" — 10 results.
+    - list [ref=e19]:
+      - listitem [ref=e20]:
+        - link "Microsoft Surface Pro 8 Microsoft Surface Pro 8 bing_images" [ref=e21] [cursor=pointer]:
+          - /url: https://www.shi.com/Product/43697437/Microsoft-Surface-Pro-8
+          - img "Microsoft Surface Pro 8" [ref=e22]
+          - generic [ref=e23]: Microsoft Surface Pro 8
+          - generic [ref=e24]: bing_images
+      - listitem [ref=e25]:
+        - link "Microsoft Surface Pro 8 Microsoft Surface Pro 8 bing_images" [ref=e26] [cursor=pointer]:
+          - /url: https://uk.pcmag.com/microsoft-surface-pro-8/136072/microsoft-surface-pro-8
+          - img "Microsoft Surface Pro 8" [ref=e27]
+          - generic [ref=e28]: Microsoft Surface Pro 8
+          - generic [ref=e29]: bing_images
+      - listitem [ref=e30]:
+        - link "Best Microsoft Surface Pro For Gaming.Html Best Microsoft Surface Pro For Gaming.Html bing_images" [ref=e31] [cursor=pointer]:
+          - /url: https://storage.googleapis.com/dfslnrfxsqebse/best-microsoft-surface-pro-for-gaming.html
+          - img "Best Microsoft Surface Pro For Gaming.Html" [ref=e32]
+          - generic [ref=e33]: Best Microsoft Surface Pro For Gaming.Html
+          - generic [ref=e34]: bing_images
+      - listitem [ref=e35]:
+        - link "Image result bing_images" [ref=e36] [cursor=pointer]:
+          - /url: https://cart.worldofsecrets.org/microsoft-surface-pro-os-surface-pro-8-windows-11/
+          - img "Image result" [ref=e37]
+          - generic [ref=e38]: bing_images
+      - listitem [ref=e39]:
+        - link "Image result bing_images" [ref=e40] [cursor=pointer]:
+          - /url: https://www.windowslatest.com/2021/09/22/microsoft-announces-surface-pro-8-with-slimmer-bezels-and-120hz-display/
+          - img "Image result" [ref=e41]
+          - generic [ref=e42]: bing_images
+      - listitem [ref=e43]:
+        - link "Microsoft Surface Pro 8 Revealed With A New Design Microsoft Surface Pro 8 Revealed With A New Design bing_images" [ref=e44] [cursor=pointer]:
+          - /url: https://www.notebookcheck.net/Microsoft-Surface-Pro-8-revealed-with-a-new-design-a-120-Hz-display-and-Thunderbolt-4-support.563565.0.html
+          - img "Microsoft Surface Pro 8 Revealed With A New Design" [ref=e45]
+          - generic [ref=e46]: Microsoft Surface Pro 8 Revealed With A New Design
+          - generic [ref=e47]: bing_images
+      - listitem [ref=e48]:
+        - link "Image result bing_images" [ref=e49] [cursor=pointer]:
+          - /url: https://nofuentesmodels.com/surface-pro-i7-processor-model/
+          - img "Image result" [ref=e50]
+          - generic [ref=e51]: bing_images
+      - listitem [ref=e52]:
+        - link "Microsoft Surface Pro 8 Review Microsoft Surface Pro 8 Review bing_images" [ref=e53] [cursor=pointer]:
+          - /url: https://mashable.com/review/microsoft-surface-pro-8-review
+          - img "Microsoft Surface Pro 8 Review" [ref=e54]
+          - generic [ref=e55]: Microsoft Surface Pro 8 Review
+          - generic [ref=e56]: bing_images
+      - listitem [ref=e57]:
+        - link "Image result bing_images" [ref=e58] [cursor=pointer]:
+          - /url: https://qa.ofs-bondarenko.de/tablet-surface-test-microsoft-surface-pro-x-sq-2-256-gb-16-gb-im-test/
+          - img "Image result" [ref=e59]
+          - generic [ref=e60]: bing_images
+      - listitem [ref=e61]:
+        - link "Surface Pro 11Th Edition Surface Pro 11Th Edition bing_images" [ref=e62] [cursor=pointer]:
+          - /url: https://www.microsoft.com/en-my/surface/devices/surface-pro-11th-edition
+          - img "Surface Pro 11Th Edition" [ref=e63]
+          - generic [ref=e64]: Surface Pro 11Th Edition
+          - generic [ref=e65]: bing_images
+  - contentinfo [ref=e66]:
+    - generic [ref=e67]:
+      - generic [ref=e68]:
+        - strong [ref=e69]: Sodeom
+        - list [ref=e70]:
+          - listitem [ref=e71]:
+            - link "About" [ref=e72] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e73]:
+            - link "Contact & Feedback" [ref=e74] [cursor=pointer]:
+              - /url: /contact
+          - listitem [ref=e75]:
+            - link "Privacy Policy" [ref=e76] [cursor=pointer]:
+              - /url: /privacy-policy
+          - listitem [ref=e77]:
+            - link "Terms" [ref=e78] [cursor=pointer]:
+              - /url: /terms
+      - generic [ref=e79]:
+        - strong [ref=e80]: Services
+        - list [ref=e81]:
+          - listitem [ref=e82]:
+            - link "All Services" [ref=e83] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=e84]:
+            - link "Sodi AI" [ref=e85] [cursor=pointer]:
+              - /url: /services/ai
+          - listitem [ref=e86]:
+            - link "Software" [ref=e87] [cursor=pointer]:
+              - /url: /services/software
+          - listitem [ref=e88]:
+            - link "Webs" [ref=e89] [cursor=pointer]:
+              - /url: /services/webs
+          - listitem [ref=e90]:
+            - link "Fun Projects" [ref=e91] [cursor=pointer]:
+              - /url: /funprojects
+      - generic [ref=e92]:
+        - strong [ref=e93]: Resources
+        - list [ref=e94]:
+          - listitem [ref=e95]:
+            - link "FAQ" [ref=e96] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=e97]:
+            - link "API Docs" [ref=e98] [cursor=pointer]:
+              - /url: /apis
+          - listitem [ref=e99]:
+            - link "GitHub" [ref=e100] [cursor=pointer]:
+              - /url: https://github.com/sodeom
+      - generic [ref=e101]:
+        - strong [ref=e102]: Featured on
+        - list [ref=e103]:
+          - listitem [ref=e104]:
+            - link "AlternativeTo" [ref=e105] [cursor=pointer]:
+              - /url: https://alternativeto.net/software/sodeom/
+          - listitem [ref=e106]:
+            - link "Product Hunt" [ref=e107] [cursor=pointer]:
+              - /url: https://www.producthunt.com/products/sodeom
+          - listitem [ref=e108]:
+            - link "GitHub Repo" [ref=e109] [cursor=pointer]:
+              - /url: https://github.com/sodeom/sodeom
+      - generic [ref=e110]:
+        - generic [ref=e111]: Beta
+        - generic [ref=e112]: © 2026 Sodeom. Independent privacy search.
+        - generic [ref=e113]: Built by Abdul Hadi.
