@@ -487,14 +487,18 @@ def _query_searxng(params: dict, timeout: int = 6) -> "dict | None":
             logger.debug("[SearXNG] Local empty, trying external...")
             continue
 
-    # If no results, try direct search via proxy
+    # If no results, try direct web search via proxy. Only for the web/general
+    # vertical: image/video/news callers have their own dedicated fallbacks and
+    # must never receive web results (they have no image/thumbnail fields).
     if not last or not last.get("results"):
-        query = params.get("q", "")
-        logger.debug("[SearXNG] Trying direct search for: %s", query)
-        direct = _search_direct_via_proxy(query)
-        if direct and direct.get("results"):
-            _cache_set(cache_key, direct)
-            return direct
+        category = (params.get("categories") or "general").split(",")[0].strip().lower()
+        if category in ("", "general"):
+            query = params.get("q", "")
+            logger.debug("[SearXNG] Trying direct search for: %s", query)
+            direct = _search_direct_via_proxy(query)
+            if direct and direct.get("results"):
+                _cache_set(cache_key, direct)
+                return direct
 
     # Cache empty/error responses briefly to reduce repeated slow upstream calls.
     if last is not None and not last.get("results"):
