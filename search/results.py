@@ -217,7 +217,7 @@ _MAX_WEB_PAGES = 3
 _SEARCH_MAX_PAGES = {
     "general": _MAX_WEB_PAGES,
     "videos": _MAX_WEB_PAGES,
-    "images": 2,
+    "images": 3,
     "news": 5,
 }
 
@@ -225,8 +225,8 @@ _SEARCH_MAX_PAGES = {
 def max_pages(category: str = "general") -> int:
     """Last page worth requesting for a category.
 
-    The direct fallbacks have finite pagination (Brave stops at page 3, Bing
-    images only serves page 1, DDG images rate-limits after two pages).  A
+    The direct fallbacks have finite pagination (Brave stops at page 3, 360
+    images serves about three pages, DDG images rate-limits after two).  A
     real SearXNG instance can paginate normally, so don't cap it.
     """
     if not (_local_start_disabled() and not _get_instances()):
@@ -492,13 +492,13 @@ def _search_images_ddg(query: str, page: int = 1) -> "dict | None":
         vqd = token_match.group(1)
 
         # 2. Fetch the JSON result page. DDG sometimes answers 403/202 under
-        # load, so retry once before giving up.
+        # load, so retry a few times with a short backoff before giving up.
         json_url = (
             "https://duckduckgo.com/i.js?l=us-en&o=json&q="
             f"{quote(query, safe='')}&vqd={vqd}&f=,,,&p=1&s={offset}"
         )
         payload = None
-        for attempt in range(2):
+        for attempt in range(3):
             resp = _http_get(
                 _proxy_url(json_url), timeout=12, headers=ddg_headers
             )
@@ -509,8 +509,8 @@ def _search_images_ddg(query: str, page: int = 1) -> "dict | None":
                     payload = None
                 if payload:
                     break
-            if attempt == 0:
-                time.sleep(0.4)
+            if attempt < 2:
+                time.sleep(0.5 + attempt * 0.5)
         if not payload:
             return None
 
@@ -640,16 +640,89 @@ def _search_images_bing(query: str) -> "dict | None":
     return None
 
 
+def _search_images_so(query: str, page: int = 1) -> "dict | None":
+    """360 image search via the worker: one request returns ~110 images.
+
+    The endpoint returns a large first batch and ignores ``pn``, so cache the
+    whole batch once and slice it for subsequent pages.
+    """
+    if not _USE_PROXY:
+        return None
+    cache_key = f"so-images:{query.strip().lower()}"
+    cached = _cache_get(cache_key)
+    if cached is None:
+        try:
+            from urllib.parse import urlencode
+
+            url = "https://image.so.com/j?" + urlencode(
+                {"q": query, "src": "srp", "sn": 0, "pn": _IMAGES_PER_PAGE}
+            )
+            resp = _http_get(
+                _proxy_url(url),
+                timeout=15,
+                headers={
+                    "User-Agent": HEADERS["User-Agent"],
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+            )
+            if resp.status_code != 200:
+                return None
+            payload = resp.json()
+            results = []
+            seen = set()
+            for item in payload.get("list") or []:
+                thumb = _image_url(item.get("thumb") or "")
+                img = _image_url(item.get("img") or "")
+                img_url = thumb or img
+                if not img_url or img_url in seen:
+                    continue
+                seen.add(img_url)
+                link = (item.get("link") or "").strip()
+                if not link.startswith(("http://", "https://")):
+                    link = img_url
+                width, height = item.get("width"), item.get("height")
+                results.append(
+                    {
+                        "title": (item.get("title") or "").strip()[:120] or query,
+                        "url": link,
+                        "img_src": img_url,
+                        "thumbnail": thumb or img_url,
+                        "source": item.get("site") or "image.so.com",
+                        "resolution": f"{width}x{height}" if width and height else "",
+                        "engine": "360",
+                    }
+                )
+            if results:
+                cached = results
+                _cache_set(cache_key, cached, ttl=600)
+        except Exception as e:
+            logger.debug("[Direct Images/360] Fallback failed: %s", e)
+            return None
+
+    if not cached:
+        return None
+    start = max(0, (page - 1) * _IMAGES_PER_PAGE)
+    chunk = cached[start : start + _IMAGES_PER_PAGE]
+    if not chunk:
+        return None
+    return {
+        "results": chunk,
+        "answers": [],
+        "suggestions": [],
+        "infoboxes": [],
+    }
+
+
 def _search_images_direct(query: str, page: int = 1) -> "dict | None":
-    """Fallback: paginated DuckDuckGo images, then Bing Images (page 1)."""
-    data = _search_images_ddg(query, page)
+    """Fallback: 360 (paginated from a cached batch), then DDG/Bing."""
+    data = _search_images_so(query, page)
     if data and data.get("results"):
         return data
 
-    # Bing ignores ``first`` for anonymous requests, so it only serves page 1.
     if page == 1:
-        return _search_images_bing(query)
-    return None
+        # Bing ignores ``first`` for anonymous requests, so it only serves page 1.
+        return _search_images_bing(query) or _search_images_ddg(query, page)
+    return _search_images_ddg(query, page)
 
 
 # ---------------------------------------------------------------------------

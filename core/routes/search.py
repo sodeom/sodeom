@@ -121,7 +121,7 @@ def indexapi():
             "category": category,
             "has_next": page < max_pages(category)
             and len(results)
-            >= (10 if category == "images" else 5 if category == "news" else 10),
+            >= (20 if category == "images" else 5 if category == "news" else 10),
             "has_prev": page > 1,
             "total_results": total_results,
             "suggestions": data.get("suggestions", []),
@@ -264,7 +264,7 @@ def images():
         images=imgs,
         query=q,
         page=page,
-        has_next=page < max_pages("images") and len(imgs) >= 10,
+        has_next=page < max_pages("images") and len(imgs) >= 20,
         has_prev=page > 1,
         total_results=total_results,
         suggestions=suggestions,
