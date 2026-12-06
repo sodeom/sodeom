@@ -282,6 +282,7 @@ class SodeomSmokeTest(unittest.TestCase):
     def test_static_pages(self) -> None:
         paths = [
             "/about",
+            "/abdulhadi-junaid",
             "/services",
             "/services/ai",
             "/services/software",

@@ -2134,3 +2134,139 @@ pre code {
   .suggestion-chip { font-size: 0.75rem; padding: 0.25rem 0.75rem; }
   .pro-offer { padding: 1.15rem; }
 }
+
+/* =============================================
+   FOUNDER PROFILE — /abdulhadi-junaid
+   ============================================= */
+.container:has(.founder-page) {
+  max-width: 780px;
+}
+
+.founder-page {
+  padding: 0.75rem 0 2.5rem;
+}
+
+.founder-hero {
+  padding-bottom: 1.75rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.founder-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.founder-eyebrow {
+  margin-bottom: 0.6rem;
+  color: var(--text-3);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.founder-page h1 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(2.15rem, 6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.founder-lede {
+  max-width: 60ch;
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.founder-section {
+  max-width: 66ch;
+  margin-bottom: 2.25rem;
+}
+
+.founder-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.24rem;
+}
+
+.founder-section h2::before {
+  content: "";
+  flex-shrink: 0;
+  width: 14px;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  transform: translateY(-0.2em);
+}
+
+.founder-section p {
+  margin-bottom: 0.9rem;
+  color: var(--text-2);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.founder-section p:last-child {
+  margin-bottom: 0;
+}
+
+.founder-facts {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+}
+
+.founder-facts li {
+  position: relative;
+  padding-left: 1.3rem;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.founder-facts li::before {
+  content: "";
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.founder-signoff {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 600px) {
+  .founder-page {
+    padding-top: 0.25rem;
+  }
+
+  .founder-section {
+    margin-bottom: 1.85rem;
+  }
+
+  .founder-section h2 {
+    font-size: 1.12rem;
+  }
+}

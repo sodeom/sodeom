@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Abdulhadi Junaid – Founder of Sodeom, Privacy-First Search | AI Engineer, Karachi{% endblock %}
+
+{% block head_extra %}
+    <meta
+      name="description"
+      content="Abdulhadi Junaid is an AI engineer in Karachi and the founder of Sodeom, a privacy-first search engine, and Trillionir AI."
+    />
+    <meta name="author" content="Abdulhadi Junaid" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://sodeom.com/abdulhadi-junaid" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Sodeom" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:title"
+      content="Abdulhadi Junaid – Founder of Sodeom, Privacy-First Search"
+    />
+    <meta
+      property="og:description"
+      content="AI engineer in Karachi, Pakistan. Founder of Sodeom, a privacy-first search engine, and Trillionir AI, a flat-rate LLM inference API."
+    />
+    <meta property="og:url" content="https://sodeom.com/abdulhadi-junaid" />
+    <meta property="og:image" content="https://sodeom.com/static/preview.jpg" />
+    <meta property="og:image:width" content="500" />
+    <meta property="og:image:height" content="500" />
+    <meta property="profile:first_name" content="Abdulhadi" />
+    <meta property="profile:last_name" content="Junaid" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Abdulhadi Junaid – Founder of Sodeom, Privacy-First Search"
+    />
+    <meta
+      name="twitter:description"
+      content="AI engineer in Karachi, Pakistan. Founder of Sodeom, a privacy-first search engine, and Trillionir AI, a flat-rate LLM inference API."
+    />
+    <meta name="twitter:image" content="https://sodeom.com/static/preview.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Abdulhadi Junaid",
+        "url": "https://sodeom.com/abdulhadi-junaid",
+        "jobTitle": "AI Engineer & Founder",
+        "description": "Founder of Sodeom, a privacy-first search engine, and Trillionir AI. AI engineer based in Karachi, Pakistan.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Karachi",
+          "addressCountry": "PK"
+        },
+        "alumniOf": "University of Karachi",
+        "sameAs": [
+          "https://thetrillioniar.me/abdulhadi-junaid",
+          "https://abdulhadi-sodeom.netlify.app/abdulhadi-junaid",
+          "https://github.com/Abdulhadi446",
+          "https://huggingface.co/thetrillioniar",
+          "https://www.linkedin.com/in/abdulhadi-junaid-485795378",
+          "https://dev.to/trillioniar_s_14a3c313e14",
+          "https://medium.com/@abdulhadijunaidahmedkhan",
+          "https://abdulahdi.itch.io"
+        ]
+      }
+    </script>
+{% endblock %}
+
+{% block content %}
+<article class="founder-page">
+  <header class="founder-hero">
+    <span class="founder-monogram" aria-hidden="true">AJ</span>
+    <p class="founder-eyebrow">AI Engineer &amp; Founder · Karachi, Pakistan</p>
+    <h1>Abdulhadi Junaid</h1>
+    <p class="founder-lede">
+      I'm Abdulhadi Junaid, an AI engineer and founder based in Karachi,
+      Pakistan. I spend most of my working hours on Sodeom, a privacy-first
+      search engine I designed, built, and still run day to day — from the query
+      pipeline to the interface people actually type into.
+    </p>
+  </header>
+
+  <section class="founder-section">
+    <h2>Why I built a privacy-first search engine</h2>
+    <p>
+      Search is one of the few things almost everyone does every day, and almost
+      nobody gets to inspect. Most engines answer a query by first deciding what
+      kind of person is asking: what they typed last week, which links they
+      clicked, which advertiser might pay for the next click. I wanted a search
+      box that answers and then forgets.
+    </p>
+    <p>
+      That is the whole reason Sodeom exists. There are no accounts and no
+      search history tied to a person, so there is no behavioural profile that
+      gets richer every session. Privacy here isn't a settings toggle or a
+      paragraph in a policy — it is the shape of the product. A system that
+      cannot identify you cannot build a file on you.
+    </p>
+  </section>
+
+  <section class="founder-section">
+    <h2>The search engineering behind it</h2>
+    <p>
+      Sodeom works as a metasearch layer rather than a crawler of the entire
+      web. It queries independent SearXNG instances and a few direct engine
+      endpoints, normalises what comes back into one result list, and ranks it
+      once instead of inheriting eight different opinions. Repeated queries are
+      served from a short-lived cache, and a source that fails or comes back
+      empty is skipped rather than shown as a broken page.
+    </p>
+    <p>
+      The privacy work happens in code, not in copy. Responses carry headers
+      that suppress referrers and decline tracking, outbound requests are
+      restricted to a short allowlist of hosts, and the search path has no user
+      database behind it at all. The interface stays deliberately plain — a
+      field, results, and the source link — because a search engine that
+      respects you does not need a dashboard.
+    </p>
+  </section>
+
+  <section class="founder-section">
+    <h2>Trillionir AI, and the other half of the work</h2>
+    <p>
+      Sodeom is a retrieval problem: the answer already exists somewhere and has
+      to be found without surveilling the person looking for it. Trillionir AI,
+      my second product, is an inference problem. It is a flat-rate LLM
+      inference API — one key, one endpoint, and a predictable price instead of
+      per-token arithmetic that changes with every provider. Working on both
+      keeps me at the same layer from two directions: search for what is
+      already written down, inference for what has to be generated.
+    </p>
+  </section>
+
+  <section class="founder-section">
+    <h2>Background</h2>
+    <ul class="founder-facts">
+      <li>Three years of hands-on AI building experience.</li>
+      <li>Bachelor's in Computer Science, University of Karachi (2026 batch).</li>
+      <li>Completed the Agentic AI program (Batch-3) at SMIT.</li>
+      <li>Based in Karachi, Pakistan.</li>
+    </ul>
+  </section>
+
+  <section class="founder-section">
+    <h2>Where else to find me</h2>
+    <p>
+      The two profiles that mirror this page are my
+      <a href="https://thetrillioniar.me/abdulhadi-junaid" rel="me noopener"
+        >Trillionir AI profile</a
+      >
+      and my
+      <a href="https://abdulhadi-sodeom.netlify.app/abdulhadi-junaid" rel="me noopener"
+        >Sodeom portfolio profile</a
+      >. Code and experiments live on
+      <a href="https://github.com/Abdulhadi446" rel="me noopener">GitHub</a> and
+      <a href="https://huggingface.co/thetrillioniar" rel="me noopener"
+        >Hugging Face</a
+      >; shorter notes show up on
+      <a
+        href="https://www.linkedin.com/in/abdulhadi-junaid-485795378"
+        rel="me noopener"
+        >LinkedIn</a
+      >,
+      <a href="https://dev.to/trillioniar_s_14a3c313e14" rel="me noopener">DEV</a
+      >, and
+      <a href="https://medium.com/@abdulhadijunaidahmedkhan" rel="me noopener"
+        >Medium</a
+      >. Small games I build for fun end up on
+      <a href="https://abdulahdi.itch.io" rel="me noopener">itch.io</a>.
+    </p>
+  </section>
+
+  <p class="founder-signoff">
+    Building in public at <a href="/">sodeom.com</a>. For anything else,
+    <a href="/contact">get in touch</a>.
+  </p>
+</article>
+{% endblock %}

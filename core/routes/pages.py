@@ -46,6 +46,12 @@ def about():
     return render_template("pages/about.html")
 
 
+@pages_bp.route("/abdulhadi-junaid")
+def abdulhadi_junaid():
+    """Founder profile page (the only page carrying Person schema)."""
+    return render_template("pages/abdulhadi-junaid.html")
+
+
 @pages_bp.route("/services/ai")
 def services_ai():
     return render_template("services/ai.html")
