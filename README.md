@@ -541,7 +541,7 @@ Robustness notes:
 
 **Endpoint:** `POST /ai/agent`
 
-Runs a bounded tool-call loop with built-in `web_search`, `wiki_lookup`, `news_search` and `run_python` tools.
+Runs a bounded tool-call loop with Sodeom's built-in read-only search tools. The model can decide when to call a tool, Sodeom executes the tool, and the result is fed back into the model until it returns a final answer or the step limit is reached.
 
 ```bash
 curl -s https://sodeom.com/ai/agent \
@@ -549,11 +549,46 @@ curl -s https://sodeom.com/ai/agent \
   -d '{"query": "What is the latest Python release?", "max_steps": 5}'
 ```
 
+**Request body**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `query` | string | required if no `messages` | Simple user question. Sodeom wraps it with a server system prompt. |
+| `messages` | array | required if no `query` | Existing chat messages to continue from. |
+| `model` | string | no | Model name (defaults to configured `DEFAULT_MODEL`). |
+| `max_steps` | integer | no | Max model/tool steps. Default `5`, capped at `10`. |
+
+**Built-in tools**
+
+| Tool | Input | Purpose |
+| --- | --- | --- |
+| `web_search` | `query` | Web search via Sodeom's search backend. |
+| `wiki_lookup` | `query` | Wikipedia/Wikidata summary lookup. |
+| `news_search` | `query` | Recent news search. |
+
+**Response**
+
 ```json
-{ "answer": "...", "messages": [...], "steps": 2 }
+{
+  "answer": "Final answer text...",
+  "messages": [
+    {"role":"system","content":"..."},
+    {"role":"user","content":"..."},
+    {"role":"assistant","content":"","tool_calls":[...]},
+    {"role":"tool","tool_call_id":"...","content":"..."},
+    {"role":"assistant","content":"Final answer text..."}
+  ],
+  "steps": 2
+}
 ```
 
-`max_steps` is capped at 10. `run_python` executes in a subprocess with a 10-second timeout and truncated output.
+**Safety/behavior notes**
+
+- The endpoint is public (no API key) and intended for read-only search assistance.
+- Only the three search tools above are exposed. There is **no code-execution tool**.
+- Unknown tool calls return `Unknown tool: <name>` to the model; they are not executed.
+- `max_steps` is capped to prevent unbounded loops.
+- The agent uses the configured AI provider/model stack; if no AI provider is configured, it returns an error.
 
 ---
 
@@ -608,14 +643,71 @@ OpenCode (`~/.config/opencode/opencode.json`):
 
 #### Tools
 
-| Tool | Arguments | What it does |
+| Tool | Required | Optional | What it returns |
+| --- | --- | --- | --- |
+| `search` | `query` | `page` (1-10), `language` (e.g. `en-US`) | Numbered web results (`Title`, `URL`, `Snippet`), plus optional instant answers and spelling suggestions. |
+| `search_news` | `query` | `page`, `language` | Numbered news results with source/date when available. |
+| `search_videos` | `query` | `page`, `language` | Numbered video results, typically YouTube links. |
+| `search_images` | `query` | `page`, `language` | Numbered image results with source page and direct image URL (`img_src`). |
+| `wiki` | `query` | `language` | Wikipedia/Wikidata summary, infobox fields, and reference URLs. |
+| `fetch_url` | `url` | `max_chars` (500-20000, default 8000) | Plain text extracted from a public page (`scripts/styles` stripped), prefixed with final URL and content type. |
+
+#### JSON-RPC methods
+
+| Method | Purpose | Notes |
 | --- | --- | --- |
-| `search` | `query`, `page`, `language` | Web search (title / URL / snippet lines) |
-| `search_news` | `query`, `page`, `language` | Recent news articles |
-| `search_videos` | `query`, `page`, `language` | Video results (mostly YouTube) |
-| `search_images` | `query`, `page`, `language` | Images with direct `img_src` URLs |
-| `wiki` | `query`, `language` | Wikipedia / Wikidata facts and links |
-| `fetch_url` | `url`, `max_chars` | Reads a public page as text (8k chars, SSRF-guarded) |
+| `initialize` | Start MCP session | Returns protocol version, server info/capabilities, and instructions. |
+| `notifications/initialized` | Client ready notification | Accepted as notification; returns `202`. |
+| `ping` | Health check | Returns `{}`. |
+| `tools/list` | Discover tools | Returns tool schemas (`inputSchema`) and annotations. |
+| `tools/call` | Run a tool | Returns `content[]` text; tool-level failures set `isError: true`. |
+
+#### Example `tools/call` request
+
+```bash
+curl -s https://sodeom.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc":"2.0",
+    "id":3,
+    "method":"tools/call",
+    "params":{
+      "name":"search",
+      "arguments":{"query":"Flask SSE streaming","page":1,"language":"en-US"}
+    }
+  }'
+```
+
+#### Example result shape
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "1. Flask Streaming ...\n   URL: https://...\n   ..."
+      }
+    ],
+    "isError": false
+  }
+}
+```
+
+#### `fetch_url` safety behavior
+
+`fetch_url` is intentionally restricted:
+
+- Only `http://` and `https://` URLs are accepted.
+- The initial URL must pass Sodeom's deployment allowlist check (`host_allowed`) and public-address check.
+- Redirects are **not** auto-followed by `requests`. Sodeom follows them manually, up to 5 hops.
+- Before **every** redirect hop, the next URL is resolved/validated with the same checks (scheme, hostname, DNS-resolved public IP). Private/loopback/link-local targets are rejected before the request is made.
+- Redirect `Location` values may be relative or absolute.
+- Response bodies are capped (500 KB fetch limit) and returned as extracted plain text (max chars configurable).
+
+This means public redirectors cannot be used to make the server fetch internal addresses.
 
 #### Live example
 
@@ -638,7 +730,6 @@ Notes:
 - **No auth, no rate-limit key** — the endpoint is read-only and public by design.
 - `Mcp-Session-Id` is issued on `initialize` but never required (stateless clients work).
 - Tool output is plain text capped at 12 000 characters to protect agent context windows.
-- `fetch_url` refuses private / loopback / link-local addresses, including after redirects.
 - Protocol: `2025-06-18` (also accepts `2025-03-26` and `2024-11-05`).
 - `GET /mcp` answers `405` — the server has no server-push channel, which the spec allows.
 

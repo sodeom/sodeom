@@ -22,6 +22,7 @@ import json
 import re
 import socket
 import uuid
+from urllib.parse import urljoin
 
 import requests
 from flask import Blueprint, Response, jsonify, request
@@ -49,6 +50,8 @@ LATEST_PROTOCOL = SUPPORTED_PROTOCOLS[0]
 MAX_FETCH_BYTES = 500_000
 MAX_TOOL_CHARS = 12_000
 MAX_PAGE_CHARS = 8_000
+MAX_REDIRECTS = 5
+REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 
 _USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -384,14 +387,31 @@ def _tool_fetch(args: dict) -> str:
         max_chars = MAX_PAGE_CHARS
     max_chars = max(500, min(max_chars, 20_000))
 
-    resp = requests.get(
-        url,
-        headers={"User-Agent": _USER_AGENT, "Accept": "text/html,text/plain,*/*"},
-        timeout=12,
-        allow_redirects=True,
-    )
-    # Redirects can bounce us somewhere internal — re-check the final URL.
-    _check_url(resp.url)
+    current_url = url
+    redirects = 0
+    while True:
+        resp = requests.get(
+            current_url,
+            headers={"User-Agent": _USER_AGENT, "Accept": "text/html,text/plain,*/*"},
+            timeout=12,
+            allow_redirects=False,
+        )
+
+        location = resp.headers.get("Location") if resp.status_code in REDIRECT_STATUSES else None
+        if not isinstance(location, str) or not location.strip():
+            break
+
+        if redirects >= MAX_REDIRECTS:
+            raise ValueError("Too many redirects")
+        current_url = urljoin(current_url, location.strip())
+        if not host_allowed(current_url):
+            raise ValueError(
+                "This domain is not in the allowlist for this deployment. "
+                "Try fetching the page text via web search or a different source."
+            )
+        current_url = _check_url(current_url)
+        redirects += 1
+
     resp.raise_for_status()
 
     raw = resp.content[:MAX_FETCH_BYTES]

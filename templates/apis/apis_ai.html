@@ -297,4 +297,79 @@ curl https://sodeom.com/v1/chat/completions \
     >
   </section>
 </div>
+
+<div class="content-card" style="margin-top: var(--space-xl)">
+  <h1 class="page-title">/ai/agent (tool-calling agent)</h1>
+  <p class="page-subtitle">
+    Runs a bounded agent loop with Sodeom's built-in read-only search tools.
+    The endpoint is public and does not execute code.
+  </p>
+
+  <section>
+    <h2>Method</h2>
+    <p><code>POST</code></p>
+  </section>
+
+  <section>
+    <h2>Request body</h2>
+    <p>Content-Type: <code>application/json</code></p>
+    <table class="table">
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>query</code></td>
+          <td>string</td>
+          <td>required if no <code>messages</code></td>
+          <td>User question to answer with tool assistance.</td>
+        </tr>
+        <tr>
+          <td><code>messages</code></td>
+          <td>array</td>
+          <td>required if no <code>query</code></td>
+          <td>Chat messages. The server appends tool results during the loop.</td>
+        </tr>
+        <tr>
+          <td><code>model</code></td>
+          <td>string</td>
+          <td>no</td>
+          <td>Model name (defaults to configured model).</td>
+        </tr>
+        <tr>
+          <td><code>max_steps</code></td>
+          <td>integer</td>
+          <td>no</td>
+          <td>Maximum tool-call/model steps (default 5, capped at 10).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Built-in tools</h2>
+    <ul>
+      <li><code>web_search</code> — web search results</li>
+      <li><code>wiki_lookup</code> — Wikipedia/Wikidata summary</li>
+      <li><code>news_search</code> — recent news results</li>
+    </ul>
+    <p>No code-execution tool is exposed.</p>
+  </section>
+
+  <section>
+    <h2>Example</h2>
+    <pre>curl -s https://sodeom.com/ai/agent \
+  -H "Content-Type: application/json" \
+  -d '{"query":"What is the capital of Pakistan?","max_steps":4}'</pre>
+  </section>
+
+  <section>
+    <h2>Response</h2>
+    <pre>{
+  "answer": "...",
+  "messages": [...],
+  "steps": 2
+}</pre>
+  </section>
+</div>
 {% endblock %}

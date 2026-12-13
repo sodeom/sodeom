@@ -154,10 +154,12 @@ async with streamable_http_client("https://sodeom.com/mcp") as (read, write):
         </tr>
         <tr>
           <td><code>fetch_url</code></td>
-          <td><code>url</code> (required), <code>max_chars</code></td>
+          <td><code>url</code> (required), <code>max_chars</code> (500-20000, default 8000)</td>
           <td>
-            Reads a public page and returns its text (scripts stripped,
-            8000 chars default). Private/internal addresses are refused.
+            Reads a public page and returns extracted plain text (scripts/styles stripped),
+            prefixed with the final URL and content type. Redirects are followed manually
+            (max 5 hops) and every redirect target is validated before it is requested.
+            Private, loopback, link-local, and non-HTTP(S) targets are refused.
           </td>
         </tr>
       </tbody>
@@ -208,8 +210,10 @@ async with streamable_http_client("https://sodeom.com/mcp") as (read, write):
         context small.
       </li>
       <li>
-        <code>fetch_url</code> refuses private, loopback and link-local
-        addresses.
+        <code>fetch_url</code> only accepts <code>http://</code>/<code>https://</code> URLs,
+        checks the initial URL against the deployment allowlist and public-address rules,
+        follows redirects manually (max 5), and validates every redirect target before requesting it.
+        Private, loopback, and link-local addresses are refused.
       </li>
       <li>
         Search answers come from the same backend as

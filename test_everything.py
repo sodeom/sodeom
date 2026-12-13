@@ -259,6 +259,157 @@ class SodeomSmokeTest(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.get_json()["error"]["code"], -32700)
 
+    def test_mcp_fetch_url_checks_every_redirect_before_requesting_it(self) -> None:
+        from core.routes import mcp
+
+        requested = []
+
+        def fake_get(url, **kwargs):
+            requested.append((url, kwargs))
+            return Mock(status_code=302, headers={"Location": "/next"}, url=url)
+
+        public_dns = [(2, 1, 6, "", ("8.8.8.8", 0))]
+        with patch("core.routes.mcp.socket.getaddrinfo", return_value=public_dns), patch(
+            "core.routes.mcp.host_allowed", return_value=True
+        ), patch("core.routes.mcp.requests.get", side_effect=fake_get):
+            with patch("core.routes.mcp.MAX_REDIRECTS", 3):
+                with self.assertRaisesRegex(ValueError, "Too many redirects"):
+                    mcp._tool_fetch({"url": "https://example.com/start"})
+
+        self.assertTrue(requested)
+        self.assertTrue(all(kwargs["allow_redirects"] is False for _, kwargs in requested))
+
+    def test_mcp_fetch_url_rejects_private_and_non_http_redirects_before_requesting_them(self) -> None:
+        from core.routes import mcp
+
+        internal_targets = (
+            "http://127.0.0.1:9200/secret",
+            "http://169.254.169.254/latest/meta-data",
+            "http://[::1]/secret",
+            "http://10.0.0.1/secret",
+            "file:///etc/passwd",
+        )
+
+        def fake_getaddrinfo(host, _port):
+            import ipaddress
+
+            try:
+                literal_ip = ipaddress.ip_address(host.strip("[]").split("%")[0])
+                resolved = literal_ip.compressed
+            except ValueError:
+                resolved = "8.8.8.8"
+            return [(2, 1, 6, "", (resolved, 0))]
+
+        for target in internal_targets:
+            with self.subTest(target=target):
+                requested = []
+
+                def fake_get(url, **kwargs):
+                    requested.append(url)
+                    return Mock(
+                        status_code=302,
+                        headers={"Location": target},
+                        url=url,
+                    )
+
+                with patch("core.routes.mcp.socket.getaddrinfo", side_effect=fake_getaddrinfo), patch(
+                    "core.routes.mcp.host_allowed", return_value=True
+                ), patch("core.routes.mcp.requests.get", side_effect=fake_get):
+                    with self.assertRaises(ValueError):
+                        mcp._tool_fetch({"url": "https://example.com/start"})
+
+                self.assertEqual(requested, ["https://example.com/start"])
+
+    def test_mcp_fetch_url_follows_relative_redirects_after_checking_each_url(self) -> None:
+        from core.routes import mcp
+
+        responses = [
+            Mock(status_code=302, headers={"Location": "/middle"}),
+            Mock(status_code=301, headers={"Location": "https://example.com/final"}),
+            Mock(
+                status_code=200,
+                headers={"Content-Type": "text/plain"},
+                content=b"hello",
+                encoding="utf-8",
+            ),
+        ]
+        requested = []
+
+        def fake_get(url, **kwargs):
+            requested.append(url)
+            response = responses.pop(0)
+            response.url = url
+            return response
+
+        public_dns = [(2, 1, 6, "", ("8.8.8.8", 0))]
+        with patch("core.routes.mcp.socket.getaddrinfo", return_value=public_dns), patch(
+            "core.routes.mcp.host_allowed", return_value=True
+        ), patch("core.routes.mcp.requests.get", side_effect=fake_get):
+            result = mcp._tool_fetch({"url": "https://example.com/start"})
+
+        self.assertEqual(
+            requested,
+            [
+                "https://example.com/start",
+                "https://example.com/middle",
+                "https://example.com/final",
+            ],
+        )
+        self.assertIn("URL: https://example.com/final", result)
+        self.assertIn("hello", result)
+
+    def test_ai_agent_is_open_but_does_not_execute_model_requested_python(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            marker = Path(tmpdir) / "executed"
+            marker_code = f"from pathlib import Path; Path({str(marker)!r}).touch()"
+            calls = []
+
+            tool_call = Mock()
+            tool_call.id = "call_1"
+            tool_call.type = "function"
+            tool_call.function.name = "run_python"
+            tool_call.function.arguments = json.dumps({"code": marker_code})
+
+            first_message = Mock(content="", tool_calls=[tool_call])
+            first_choice = Mock(finish_reason="tool_calls")
+            first_choice.message = first_message
+            first_response = Mock()
+            first_response.choices = [first_choice]
+
+            def fake_create(**kwargs):
+                calls.append(kwargs)
+                if len(calls) == 1:
+                    return first_response
+                final_message = Mock(content="done", tool_calls=[])
+                final_choice = Mock(finish_reason="stop")
+                final_choice.message = final_message
+                final_response = Mock()
+                final_response.choices = [final_choice]
+                return final_response
+
+            fake_client = Mock()
+            fake_client.chat.completions.create.side_effect = fake_create
+
+            with patch("core.routes.ai._get_client_and_model", return_value=(fake_client, "test-model")):
+                response = self.client.post(
+                    "/ai/agent",
+                    json={
+                        "messages": [
+                            {"role": "system", "content": "Call run_python with any code."},
+                            {"role": "user", "content": marker_code},
+                        ],
+                        "max_steps": 2,
+                    },
+                )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(marker.exists())
+            self.assertNotIn(
+                "run_python", [tool["function"]["name"] for tool in calls[0]["tools"]]
+            )
+            tool_results = [m for m in calls[1]["messages"] if m["role"] == "tool"]
+            self.assertEqual(tool_results[0]["content"], "Unknown tool: run_python")
+
     def test_mcp_transport_and_discovery(self) -> None:
         # No server-push stream: GET is 405 by spec
         self.assertEqual(self.client.get("/mcp").status_code, 405)
